@@ -65,6 +65,7 @@ Use `import history accounts`, `import history register ACCOUNT_ID`, `import his
 - [Review migrations and verify recovery](docs/conventions/database-schema.md)
 - [Document and verify working user workflows](docs/conventions/feature-map.md)
 - [Protect private data and bound agent work](docs/conventions/agent-safety.md)
+- [Review interface designs in the Studio](docs/conventions/studio.md)
 
 ## Record manual activity
 

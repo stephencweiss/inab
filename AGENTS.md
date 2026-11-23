@@ -23,6 +23,7 @@ The latest user instruction takes precedence over repository guidance. State unr
 - [Review migrations and verify recovery](docs/conventions/database-schema.md)
 - [Document and verify working user workflows](docs/conventions/feature-map.md)
 - [Protect private data and bound agent work](docs/conventions/agent-safety.md)
+- [Review interface designs in the Studio](docs/conventions/studio.md)
 
 ## Working practices
 
@@ -32,6 +33,7 @@ The latest user instruction takes precedence over repository guidance. State unr
 - Before code changes, read the relevant interface, type, helper, and comment conventions.
 - Before database work, read both database conventions and the agent safety convention.
 - Before adding a workflow, read the feature map convention and verification guide.
+- Before interface design work, read `docs/conventions/studio.md`.
 - Preserve unrelated work. Keep private data local. Use synthetic fixtures and temporary test databases.
 - Verify changed behavior and report evidence. Do not claim that planned tooling exists.
 - Record durable decisions in `docs/decisions/`. Keep dated plans in `docs/superpowers/plans/`.

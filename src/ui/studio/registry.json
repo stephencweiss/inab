@@ -1,0 +1,285 @@
+{
+  "shared": {
+    "goals": [
+      "The household sees where the money is, and what still needs a decision, in a few seconds.",
+      "One layout holds manual accounts today and the envelope budget later, without a redesign.",
+      "The app shows what is coming, but never pretends that an unbuilt capability works.",
+      "The window and the terminal read the same stored plan and report the same balances."
+    ],
+    "rules": [
+      "Every amount is United States dollars. Cash inflows are positive. Cash outflows and credit debt are negative.",
+      "A balance check that does not match writes nothing. Show the difference and never add a balancing entry on your own.",
+      "A tracked balance is the last known balance with the date it was observed, not a verified present balance.",
+      "A correction to settled history marks the affected balance checks as needing review, and the original evidence stays visible.",
+      "Uncleared, Cleared, and Reconciled are the three states of a recorded entry. Keep them apart from what the bank calls pending or posted.",
+      "The words on screen are the budget words: Plan, Ready to Assign, Category Available, Account balance, Reconcile, Balance snapshot.",
+      "A person can work the whole window from the keyboard, and every key in use is named on screen."
+    ],
+    "proposed": [
+      "Show unbuilt capabilities as quiet items with a soon label, no counts and no badges. A click opens a short page that says what it waits for.",
+      "Every surface works down to a nine hundred point wide window: no sideways scrolling and no squeezed controls.",
+      "One accent colour marks a link into detail and makes no judgment. A second marks something that needs a decision. A third marks a difference that does not resolve. Use the same meanings everywhere.",
+      "The window names the open household file at all times, because one person can keep more than one.",
+      "A screen never shows two states the stored plan cannot hold at once. Setting a plan up and running a plan in use are separate states, and a mockup shows each on its own.",
+      "Name the open plan in plain words. A file name belongs in the windows the system provides for opening and saving, not on a screen of its own.",
+      "Every amount on a screen comes from one set of entries, so a card, a list footer, and a balance check can never disagree."
+    ],
+    "rejected": []
+  },
+  "surfaces": [
+    {
+      "id": "plan",
+      "title": "Plan",
+      "line": "The envelope budget for a month: category groups with Assigned, Activity, and Available, above Ready to Assign.",
+      "status": "missing",
+      "note": "Waits for the envelope budget itself, which is a later build slice. The mockups show the target so the window shape does not change when it arrives.",
+      "rules": [],
+      "proposed": ["Ready to Assign stays visible while the month is on screen."],
+      "questions": [
+        "Is the Plan the first thing the app opens on, or a place reached from a status page?",
+        "Does a month change with arrows in the header, or from a list of months?",
+        "Once the budget is built, is money waiting to be assigned a standing invitation on the home screen, or only a problem when the month is over assigned?"
+      ]
+    },
+    {
+      "id": "accounts",
+      "title": "Accounts",
+      "line": "Every account with its class, its balance, and when it was last checked against the bank.",
+      "status": "missing",
+      "note": "Creating, renaming, and listing accounts work from the terminal today. No window is built.",
+      "rules": [
+        "Cash, Credit, and Tracking are the three classes, and the list says which.",
+        "The account list is grouped by class in the left column, and it stays there while you work."
+      ],
+      "proposed": ["Group the list by class, because the three classes behave differently."],
+      "questions": [],
+      "locked": {
+        "design": "ledger",
+        "layout": "onselect-grouped"
+      }
+    },
+    {
+      "id": "register",
+      "title": "Register",
+      "line": "One account's entries, with the running cleared and uncleared amounts kept apart.",
+      "status": "missing",
+      "note": "Adding, editing, clearing, and listing entries work from the terminal today. No window is built.",
+      "rules": [
+        "Show the cleared amount and the uncleared amount separately. One total hides the thing a person came to check.",
+        "An entry that was part of a settled balance check is marked, and loses that mark when the evidence no longer holds.",
+        "Editing happens in a detail panel beside the entries, not in the row.",
+        "The panel opens when you select an entry and can be put away. Once put away it stays away while you move between entries.",
+        "Up and down arrows move between entries without touching the mouse.",
+        "A key for work that is not built says so and changes nothing.",
+        "The four keys are M for memo, C for category, X for clear, and A for approve.",
+        "Return opens the detail panel for the selected entry and Escape puts it away, so moving in and out of detail never needs the mouse.",
+        "Category and approve stay in place and say what they wait for until the envelope budget and the weekly review are built. They are wired up then."
+      ],
+      "proposed": [
+        "Amounts line up on the right with figures of equal width, so columns stay readable.",
+        "The entry table shows the memo and the state only while the detail panel is put away. A nine hundred point window cannot hold both."
+      ],
+      "questions": [],
+      "locked": {
+        "design": "ledger",
+        "layout": "onselect-grouped"
+      }
+    },
+    {
+      "id": "reconcile",
+      "title": "Reconcile",
+      "line": "Compare the bank balance at a chosen date with the cleared balance, and show any difference.",
+      "status": "missing",
+      "note": "The balance check works from the terminal today. No window is built.",
+      "rules": [
+        "Show the cutoff date, the bank balance, the cleared balance, and the difference together before anything is saved.",
+        "A difference stops the check. Nothing is written and the difference stays on screen until the household resolves it."
+      ],
+      "proposed": ["The check opens over the register it belongs to, so the entries stay in view."],
+      "questions": [
+        "When a check fails, does the window offer to find the likely entry, or only report the difference?"
+      ],
+      "locked": {
+        "design": "ledger",
+        "layout": "onselect-grouped"
+      }
+    },
+    {
+      "id": "tracking",
+      "title": "Tracked balances",
+      "line": "Dated balance observations for accounts outside the budget, and the last known balance for each.",
+      "status": "missing",
+      "note": "Recording, listing, and correcting observations work from the terminal today. No window is built.",
+      "rules": [
+        "Observations are never added together. The newest effective date is the last known balance.",
+        "An older effective date never replaces a newer one."
+      ],
+      "proposed": ["An observation older than a chosen age is marked stale rather than hidden."],
+      "questions": ["How old is stale?"],
+      "locked": {
+        "design": "ledger",
+        "layout": "onselect-grouped"
+      }
+    },
+    {
+      "id": "setup",
+      "title": "Setup and migration review",
+      "line": "Start fresh or bring a plan across, then review each account's class, closed state, opening balance, and missing evidence.",
+      "status": "missing",
+      "note": "The guided review works from the terminal today. No window is built.",
+      "rules": [
+        "Review choices live in a private file and can be put down and picked up while the plan stays empty.",
+        "Everything commits together at the end, and a plan brought across cannot be brought across a second time."
+      ],
+      "proposed": ["The review is a full screen of its own, because it is long and happens once."],
+      "questions": [
+        "Does the review show the source rows beside each decision, or behind a disclosure?"
+      ],
+      "locked": {
+        "design": "ledger",
+        "layout": "onselect-grouped"
+      }
+    },
+    {
+      "id": "data-file",
+      "title": "Household file and backups",
+      "line": "Which household file is open, and how to make a copy or open a copy as a separate plan.",
+      "status": "missing",
+      "note": "Starting a file, backing it up, and restoring a copy work from the terminal today. No window is built.",
+      "rules": ["A copy is written to a new place. An existing file is never written over."],
+      "proposed": ["Opening a restored copy never switches the household file on its own."],
+      "questions": [
+        "Does this screen ever need the real file name, or is the plan name plus a reveal button enough?"
+      ],
+      "locked": {
+        "design": "ledger",
+        "layout": "onselect-grouped"
+      }
+    },
+    {
+      "id": "review-queue",
+      "title": "Weekly review",
+      "line": "Accept or change categories in batches, split a purchase, and undo a decision.",
+      "status": "missing",
+      "later": true,
+      "note": "Waits for a later build slice.",
+      "rules": [],
+      "proposed": [],
+      "questions": []
+    },
+    {
+      "id": "connections",
+      "title": "Connections",
+      "line": "Bank logins, the accounts each one covers, and the entries waiting to be matched.",
+      "status": "missing",
+      "later": true,
+      "note": "Waits for a later build slice.",
+      "rules": [],
+      "proposed": [],
+      "questions": []
+    },
+    {
+      "id": "menu-bar",
+      "title": "Menu bar companion",
+      "line": "A small reading of Ready to Assign and anything that needs a decision, without opening the window.",
+      "status": "missing",
+      "later": true,
+      "note": "Not scoped. Listed so a later design has a place to land.",
+      "rules": [],
+      "proposed": [],
+      "questions": []
+    }
+  ],
+  "designs": [
+    {
+      "id": "ledger",
+      "title": "Three pane ledger",
+      "line": "A list of places on the left, a table of money in the middle, and a panel of detail on the right.",
+      "file": "mac-ledger.html",
+      "kind": "locked",
+      "date": "2026-11-22",
+      "layouts": [
+        {
+          "key": "pinned-grouped",
+          "title": "Detail panel always open, accounts grouped by class",
+          "status": "rejected"
+        },
+        {
+          "key": "pinned-flat",
+          "title": "Detail panel always open, one flat account list",
+          "status": "rejected"
+        },
+        {
+          "key": "onselect-grouped",
+          "title": "Detail panel opens on selection, accounts grouped by class",
+          "status": "locked"
+        },
+        {
+          "key": "onselect-flat",
+          "title": "Detail panel opens on selection, one flat account list",
+          "status": "rejected"
+        }
+      ],
+      "verdict": "The owner chose it on November 22, 2026: accounts grouped by class, and the detail panel opening on selection with the ability to minimize it."
+    },
+    {
+      "id": "plan-first",
+      "title": "The Plan is the app",
+      "line": "One wide table of categories is the home screen, and every other screen drops in over it and leaves again.",
+      "file": "mac-plan-first.html",
+      "kind": "archive",
+      "status": "superseded",
+      "date": "2026-11-22",
+      "layouts": [
+        {
+          "key": "banner-sheet",
+          "title": "Wide banner for Ready to Assign, full screens over the Plan",
+          "status": "superseded"
+        },
+        {
+          "key": "pill-sheet",
+          "title": "Compact title bar reading, full screens over the Plan",
+          "status": "superseded"
+        },
+        {
+          "key": "banner-drawer",
+          "title": "Wide banner for Ready to Assign, a drawer beside the Plan",
+          "status": "superseded"
+        },
+        {
+          "key": "pill-drawer",
+          "title": "Compact title bar reading, a drawer beside the Plan",
+          "status": "superseded"
+        }
+      ],
+      "verdict": "Superseded on November 22, 2026 by the three pane ledger. Its header for money waiting to be assigned is kept for the Plan screen when the budget is built."
+    },
+    {
+      "id": "status-home",
+      "title": "Opens on what needs you",
+      "line": "A home screen of everything waiting for a decision, with the Plan and the accounts one step away.",
+      "file": "mac-status-home.html",
+      "kind": "archive",
+      "status": "superseded",
+      "date": "2026-11-22",
+      "layouts": [
+        {
+          "key": "cards",
+          "title": "A grid of cards, one for each kind of waiting work",
+          "status": "superseded"
+        },
+        {
+          "key": "queue",
+          "title": "One list in order of what matters most",
+          "status": "superseded"
+        },
+        {
+          "key": "banner",
+          "title": "A single banner above the accounts",
+          "status": "superseded"
+        }
+      ],
+      "verdict": "Superseded on November 22, 2026 by the three pane ledger. Its list of things waiting for a decision is kept as the Review place inside that window."
+    }
+  ]
+}

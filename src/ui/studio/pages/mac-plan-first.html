@@ -1,0 +1,2194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>INAB — Plan first</title>
+    <meta name="layouts" content="banner-sheet,pill-sheet,banner-drawer,pill-drawer" />
+    <style>
+      :root {
+        --bg: #f2f1ee;
+        --chrome: #e8e6e1;
+        --chrome-line: #cfccc5;
+        --panel: #ffffff;
+        --panel-2: #faf9f7;
+        --sunken: #edebe6;
+        --text: #1d1c1a;
+        --dim: #5d5a54;
+        --faint: #8e8a82;
+        --line: #e2dfd9;
+        --line-strong: #c9c5bd;
+        --accent: #1f6feb;
+        --accent-soft: #e4edfd;
+        --on-accent: #ffffff;
+        --pos: #156b3d;
+        --pos-soft: #e2f1e8;
+        --neg: #a3291f;
+        --neg-soft: #fae7e5;
+        --warn: #7a5300;
+        --warn-soft: #fbf0d8;
+        --sel: #dfe9fb;
+        --scrim: rgba(28, 26, 23, 0.26);
+        --shadow: 0 18px 44px rgba(22, 20, 17, 0.22);
+        --radius: 10px;
+        --font:
+          -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial,
+          sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #1a1917;
+          --chrome: #2b2926;
+          --chrome-line: #403d38;
+          --panel: #232220;
+          --panel-2: #1e1d1b;
+          --sunken: #171615;
+          --text: #f0eee9;
+          --dim: #a7a299;
+          --faint: #7d786f;
+          --line: #35332f;
+          --line-strong: #4a4740;
+          --accent: #5a9bff;
+          --accent-soft: #1d2b44;
+          --on-accent: #0f1115;
+          --pos: #5fc98d;
+          --pos-soft: #16301f;
+          --neg: #f08a7e;
+          --neg-soft: #3a1d19;
+          --warn: #e0b45c;
+          --warn-soft: #352a13;
+          --sel: #23344f;
+          --scrim: rgba(0, 0, 0, 0.5);
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #1a1917;
+        --chrome: #2b2926;
+        --chrome-line: #403d38;
+        --panel: #232220;
+        --panel-2: #1e1d1b;
+        --sunken: #171615;
+        --text: #f0eee9;
+        --dim: #a7a299;
+        --faint: #7d786f;
+        --line: #35332f;
+        --line-strong: #4a4740;
+        --accent: #5a9bff;
+        --accent-soft: #1d2b44;
+        --on-accent: #0f1115;
+        --pos: #5fc98d;
+        --pos-soft: #16301f;
+        --neg: #f08a7e;
+        --neg-soft: #3a1d19;
+        --warn: #e0b45c;
+        --warn-soft: #352a13;
+        --sel: #23344f;
+        --scrim: rgba(0, 0, 0, 0.5);
+        --shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 13px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        min-width: 0;
+        overflow-x: hidden;
+      }
+
+      .num,
+      .money {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      kbd {
+        font-family: var(--font);
+        font-size: 11px;
+        line-height: 1;
+        padding: 2px 5px;
+        border: 1px solid var(--line-strong);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        background: var(--panel);
+        color: var(--dim);
+        white-space: nowrap;
+      }
+
+      /* ---------- Studio strip (prototype chrome, outside the app window) ---------- */
+
+      .studio {
+        border-bottom: 1px solid var(--chrome-line);
+        background: var(--sunken);
+        padding: 10px 16px 12px;
+      }
+
+      .studio-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 9px;
+      }
+
+      .studio-title strong {
+        font-size: 12px;
+        letter-spacing: 0.02em;
+      }
+      .studio-title span {
+        font-size: 11px;
+        color: var(--faint);
+      }
+
+      .studio-rows {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        align-items: center;
+      }
+
+      .studio-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .studio-group > label {
+        font-size: 11px;
+        color: var(--dim);
+      }
+
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line-strong);
+        border-radius: 7px;
+        overflow: hidden;
+      }
+
+      .seg button {
+        font: inherit;
+        font-size: 11.5px;
+        padding: 4px 9px;
+        border: 0;
+        border-left: 1px solid var(--line-strong);
+        background: var(--panel);
+        color: var(--dim);
+        cursor: pointer;
+      }
+
+      .seg button:first-child {
+        border-left: 0;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+
+      .studio-key {
+        font-size: 11px;
+        color: var(--faint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- Window frame ---------- */
+
+      .window {
+        position: relative;
+        margin: 14px auto 18px;
+        width: calc(100% - 28px);
+        max-width: 1180px;
+        height: 720px;
+        min-height: 560px;
+        background: var(--panel);
+        border: 1px solid var(--chrome-line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .titlebar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 12px;
+        height: 46px;
+        background: var(--chrome);
+        border-bottom: 1px solid var(--chrome-line);
+      }
+
+      .lights {
+        display: flex;
+        gap: 8px;
+      }
+      .lights i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: block;
+      }
+      .lights i:nth-child(1) {
+        background: #ec6a5e;
+      }
+      .lights i:nth-child(2) {
+        background: #f4bf4f;
+      }
+      .lights i:nth-child(3) {
+        background: #61c554;
+      }
+
+      .app-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--dim);
+        letter-spacing: 0.03em;
+      }
+
+      .monthnav {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .monthnav button {
+        font: inherit;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--dim);
+        cursor: pointer;
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .monthnav button:hover {
+        background: var(--sunken);
+        color: var(--text);
+      }
+      .monthnav .month {
+        font-size: 13px;
+        font-weight: 600;
+        min-width: 128px;
+        text-align: center;
+      }
+
+      .titlebar-spacer {
+        flex: 1 1 auto;
+      }
+
+      .tb-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .tb-btn {
+        font: inherit;
+        font-size: 11.5px;
+        padding: 4px 9px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        background: var(--panel);
+        color: var(--dim);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .tb-btn:hover {
+        color: var(--text);
+        border-color: var(--faint);
+      }
+
+      /* Ready to Assign — compact toolbar pill fork */
+      .rta-pill {
+        display: none;
+        align-items: center;
+        gap: 7px;
+        padding: 3px 10px 3px 9px;
+        border-radius: 999px;
+        background: var(--pos-soft);
+        color: var(--pos);
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+
+      .rta-pill .lbl {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        opacity: 0.85;
+      }
+      .rta-pill .val {
+        font-size: 13.5px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+      }
+      .app[data-rta="pill"] .rta-pill {
+        display: inline-flex;
+      }
+
+      .app[data-state="zero"] .rta-pill {
+        background: var(--sunken);
+        color: var(--dim);
+      }
+      .app[data-state="over"] .rta-pill {
+        background: var(--neg-soft);
+        color: var(--neg);
+      }
+
+      /* ---------- Ready to Assign — wide banner fork ---------- */
+
+      .rta-banner {
+        display: none;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--pos-soft);
+      }
+
+      .app[data-rta="banner"] .rta-banner {
+        display: flex;
+      }
+      .app[data-state="zero"] .rta-banner {
+        background: var(--sunken);
+      }
+      .app[data-state="over"] .rta-banner {
+        background: var(--neg-soft);
+      }
+
+      .rta-figure {
+        line-height: 1.15;
+      }
+
+      .rta-figure .lbl {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--dim);
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .rta-figure .val {
+        font-size: 30px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--pos);
+        letter-spacing: -0.01em;
+      }
+
+      .app[data-state="zero"] .rta-figure .val {
+        color: var(--dim);
+      }
+      .app[data-state="over"] .rta-figure .val {
+        color: var(--neg);
+      }
+
+      .rta-note {
+        font-size: 12px;
+        color: var(--dim);
+        max-width: 42ch;
+        line-height: 1.4;
+      }
+      .rta-spacer {
+        flex: 1 1 auto;
+      }
+
+      .rta-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn {
+        font: inherit;
+        font-size: 12px;
+        padding: 6px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 7px;
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .btn:hover {
+        border-color: var(--faint);
+      }
+      .btn:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      .btn:disabled:hover {
+        border-color: var(--line-strong);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+
+      /* ---------- Not-built ribbon ---------- */
+
+      .ribbon {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 8px 18px;
+        background: var(--warn-soft);
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--warn);
+      }
+
+      .ribbon strong {
+        font-weight: 650;
+      }
+      .ribbon .soon {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        border: 1px solid currentColor;
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .ribbon .sp {
+        flex: 1 1 auto;
+      }
+      .ribbon-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .ribbon button {
+        font: inherit;
+        font-size: 11.5px;
+        padding: 3px 8px;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      /* ---------- Plan (home screen) ---------- */
+
+      .plan {
+        flex: 1 1 auto;
+        overflow: auto;
+        background: var(--panel);
+      }
+
+      table.grid {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      table.grid thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--panel-2);
+        border-bottom: 1px solid var(--line-strong);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--faint);
+        text-align: left;
+        padding: 7px 14px;
+      }
+
+      table.grid thead th.num {
+        text-align: right;
+      }
+
+      table.grid td {
+        padding: 7px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+
+      .col-money {
+        width: 124px;
+      }
+      .col-avail {
+        width: 136px;
+      }
+
+      tr.group-row td {
+        background: var(--panel-2);
+        font-weight: 650;
+        font-size: 12px;
+        color: var(--dim);
+        border-bottom: 1px solid var(--line-strong);
+      }
+
+      tr.group-row .twist {
+        color: var(--faint);
+        margin-right: 6px;
+        font-size: 10px;
+      }
+
+      tr.cat-row td:first-child {
+        padding-left: 32px;
+      }
+      tr.cat-row.selected td {
+        background: var(--sel);
+      }
+      tr.cat-row:hover td {
+        background: var(--sunken);
+      }
+      tr.cat-row.selected:hover td {
+        background: var(--sel);
+      }
+
+      .avail-chip {
+        display: inline-block;
+        min-width: 86px;
+        padding: 3px 9px;
+        border-radius: 6px;
+        background: var(--pos-soft);
+        color: var(--pos);
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        text-align: right;
+      }
+
+      .avail-chip.zero {
+        background: var(--sunken);
+        color: var(--dim);
+        font-weight: 500;
+      }
+      .avail-chip.over {
+        background: var(--neg-soft);
+        color: var(--neg);
+      }
+
+      td.neg {
+        color: var(--neg);
+      }
+      .reserve-tag {
+        font-size: 10.5px;
+        color: var(--faint);
+        margin-left: 8px;
+      }
+
+      /* Placeholder amounts for the Plan, which is not built yet */
+      .ph::after {
+        content: attr(data-v);
+      }
+      .app[data-placeholder="off"] .ph::after {
+        content: "—";
+        color: var(--faint);
+      }
+      .app[data-placeholder="off"] .avail-chip {
+        background: transparent;
+        color: var(--faint);
+        font-weight: 500;
+      }
+      .app[data-placeholder="off"] td.neg {
+        color: var(--faint);
+      }
+      .rta-figure .val .ph {
+        border-bottom: 2px dotted currentColor;
+        padding-bottom: 1px;
+      }
+
+      /* With no sample amounts there is no figure to be alarmed about, so the
+     Ready to Assign treatment drops back to neutral. */
+      .app[data-placeholder="off"] .rta-banner {
+        background: var(--sunken);
+      }
+      .app[data-placeholder="off"] .rta-figure .val {
+        color: var(--dim);
+      }
+      .app[data-placeholder="off"] .rta-figure .val .ph {
+        border-bottom: 0;
+      }
+      .app[data-placeholder="off"] .rta-figure .val .ph::after {
+        color: inherit;
+      }
+      .app[data-placeholder="off"] .rta-pill {
+        background: var(--sunken);
+        color: var(--dim);
+      }
+      .app[data-placeholder="off"] .rta-actions {
+        display: none;
+      }
+
+      /* ---------- Key bar ---------- */
+
+      .keybar {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 16px;
+        padding: 7px 14px;
+        background: var(--chrome);
+        border-top: 1px solid var(--chrome-line);
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+
+      .hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      #keybar-hints {
+        display: contents;
+      }
+      .keybar .sp {
+        flex: 1 1 auto;
+      }
+      .keybar .where {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      /* ---------- Overlays: full sheet or side drawer ---------- */
+
+      .stage {
+        position: relative;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: var(--scrim);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms ease;
+        z-index: 5;
+      }
+
+      .app.open .scrim {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .app[data-overlay="drawer"].open .scrim {
+        opacity: 0.55;
+      }
+
+      .surface {
+        position: absolute;
+        z-index: 6;
+        background: var(--panel);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .surface.active {
+        display: flex;
+      }
+
+      .app[data-overlay="sheet"] .surface {
+        inset: 0;
+        border-top: 1px solid var(--line-strong);
+      }
+
+      .app[data-overlay="drawer"] .surface {
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: min(470px, 56%);
+        border-left: 1px solid var(--line-strong);
+        box-shadow: var(--shadow);
+      }
+
+      .surface-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel-2);
+      }
+
+      .surface-head h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .surface-head .sub {
+        font-size: 11.5px;
+        color: var(--faint);
+      }
+      .surface-head .sp {
+        flex: 1 1 auto;
+      }
+
+      .surface-body {
+        flex: 1 1 auto;
+        overflow: auto;
+      }
+
+      .pad {
+        padding: 14px 16px;
+      }
+
+      .kv {
+        display: grid;
+        grid-template-columns: minmax(150px, 46%) 1fr;
+        gap: 7px 14px;
+        align-items: baseline;
+      }
+      .kv dt {
+        color: var(--dim);
+        font-size: 12px;
+        margin: 0;
+      }
+      .kv dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .kv dd.big {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      .kv dd.neg {
+        color: var(--neg);
+      }
+
+      .splitbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel-2);
+      }
+
+      .stat .lbl {
+        display: block;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--faint);
+      }
+      .stat .val {
+        font-size: 15px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat .val.neg {
+        color: var(--neg);
+      }
+
+      .state-tag {
+        display: inline-block;
+        font-size: 10.5px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: var(--sunken);
+        color: var(--dim);
+        white-space: nowrap;
+      }
+
+      .state-tag.cleared {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .state-tag.reconciled {
+        background: var(--pos-soft);
+        color: var(--pos);
+      }
+
+      .class-tag {
+        font-size: 11px;
+        color: var(--dim);
+      }
+      .row-sub {
+        display: none;
+        font-size: 11px;
+        color: var(--faint);
+        margin-top: 2px;
+      }
+
+      .callout {
+        margin: 0 16px 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        background: var(--panel-2);
+        font-size: 12px;
+        color: var(--dim);
+        line-height: 1.45;
+      }
+
+      .callout.good {
+        border-color: var(--pos);
+        background: var(--pos-soft);
+        color: var(--pos);
+      }
+      .callout.bad {
+        border-color: var(--neg);
+        background: var(--neg-soft);
+        color: var(--neg);
+      }
+      .callout strong {
+        font-weight: 650;
+      }
+
+      .proto-tag {
+        display: inline-block;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        padding: 1px 5px;
+        border: 1px dashed var(--faint);
+        border-radius: 4px;
+        color: var(--faint);
+        white-space: nowrap;
+      }
+
+      .soon-item {
+        color: var(--faint);
+      }
+      .soon-item .soon-tag {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        border: 1px solid var(--line-strong);
+        border-radius: 4px;
+        padding: 1px 5px;
+        margin-left: 8px;
+      }
+
+      /* With a drawer open, the Plan keeps only what you need beside a register:
+     the category name and what is still Available in it. */
+      .app[data-overlay="drawer"].open .plan table.grid {
+        width: calc(100% - min(470px, 56%));
+      }
+      .app[data-overlay="drawer"].open .plan th:nth-child(2),
+      .app[data-overlay="drawer"].open .plan th:nth-child(3),
+      .app[data-overlay="drawer"].open .plan td:nth-child(2),
+      .app[data-overlay="drawer"].open .plan td:nth-child(3) {
+        display: none;
+      }
+      .app[data-overlay="drawer"].open .rta-banner .rta-note,
+      .app[data-overlay="drawer"].open .rta-actions,
+      .app[data-overlay="drawer"].open .ribbon-line,
+      .app[data-overlay="drawer"].open .ribbon-controls {
+        display: none;
+      }
+
+      /* Narrow-overlay fallbacks for the drawer fork */
+      .app[data-overlay="drawer"] .surface .hide-narrow {
+        display: none;
+      }
+      .app[data-overlay="drawer"] .surface .row-sub {
+        display: block;
+      }
+      .app[data-overlay="drawer"] .surface .kv {
+        grid-template-columns: 1fr;
+        gap: 2px 0;
+      }
+      .app[data-overlay="drawer"] .surface .kv dd {
+        margin-bottom: 8px;
+      }
+      .app[data-overlay="drawer"] .narrow-note {
+        display: block;
+      }
+      .narrow-note {
+        display: none;
+        padding: 8px 16px;
+        font-size: 11.5px;
+        color: var(--faint);
+        border-bottom: 1px solid var(--line);
+      }
+
+      /* ---------- Jump overlay ---------- */
+
+      .jump {
+        position: absolute;
+        z-index: 8;
+        top: 56px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(520px, calc(100% - 48px));
+        background: var(--panel);
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: none;
+      }
+
+      .app.jumping .jump {
+        display: block;
+      }
+
+      .jump-field {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--faint);
+      }
+
+      .jump ul {
+        list-style: none;
+        margin: 0;
+        padding: 6px 0;
+        max-height: 420px;
+        overflow: auto;
+      }
+
+      .jump li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 14px;
+        cursor: pointer;
+        font-size: 12.5px;
+      }
+
+      .jump li:hover {
+        background: var(--sunken);
+      }
+      .jump li .sp {
+        flex: 1 1 auto;
+      }
+      .jump li .meta {
+        font-size: 11px;
+        color: var(--faint);
+        font-variant-numeric: tabular-nums;
+      }
+      .jump .sec {
+        padding: 8px 14px 4px;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--faint);
+      }
+      .jump li.soon-item {
+        cursor: default;
+      }
+
+      /* ---------- Assign / move popover ---------- */
+
+      .pop {
+        position: absolute;
+        z-index: 9;
+        width: 300px;
+        background: var(--panel);
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 12px;
+        display: none;
+      }
+
+      .pop.active {
+        display: block;
+      }
+      .pop h3 {
+        margin: 0 0 3px;
+        font-size: 13px;
+      }
+      .pop .pop-sub {
+        font-size: 11.5px;
+        color: var(--faint);
+        margin-bottom: 10px;
+      }
+
+      .pop label {
+        display: block;
+        font-size: 11px;
+        color: var(--dim);
+        margin: 8px 0 3px;
+      }
+
+      .pop input,
+      .pop select {
+        font: inherit;
+        width: 100%;
+        padding: 5px 8px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        background: var(--panel-2);
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pop-foot {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .pop-foot .sp {
+        flex: 1 1 auto;
+      }
+
+      @media (max-width: 980px) {
+        .window {
+          width: 100%;
+          margin: 0;
+          border-radius: 0;
+          border-left: 0;
+          border-right: 0;
+          height: calc(100vh - 118px);
+          min-height: 520px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="studio">
+      <div class="studio-title">
+        <strong>INAB Studio — whole-app layout: the Plan is the app</strong>
+        <span
+          >Static mockup. Invented accounts, payees and amounts. Nothing here reads or writes a
+          plan.</span
+        >
+      </div>
+      <div class="studio-rows">
+        <div class="studio-group">
+          <label>Layout</label>
+          <div class="seg" id="seg-variant">
+            <button type="button" data-variant="banner-sheet">Banner + full sheet</button>
+            <button type="button" data-variant="pill-sheet">Pill + full sheet</button>
+            <button type="button" data-variant="banner-drawer">Banner + side drawer</button>
+            <button type="button" data-variant="pill-drawer">Pill + side drawer</button>
+          </div>
+          <span class="studio-key" id="variant-readout"></span>
+        </div>
+
+        <div class="studio-group">
+          <label>Prototype parts</label>
+          <div class="seg" id="seg-state">
+            <button type="button" data-state="under">Money left</button>
+            <button type="button" data-state="zero">All assigned</button>
+            <button type="button" data-state="over">Over-assigned</button>
+          </div>
+          <div class="seg" id="seg-ph">
+            <button type="button" data-ph="on">Show sample amounts</button>
+            <button type="button" data-ph="off">Show today's empty Plan</button>
+          </div>
+          <div class="seg" id="seg-theme">
+            <button type="button" data-theme="auto">System</button>
+            <button type="button" data-theme="light">Light</button>
+            <button type="button" data-theme="dark">Dark</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="window app"
+      id="app"
+      data-rta="banner"
+      data-overlay="sheet"
+      data-state="under"
+      data-placeholder="on"
+    >
+      <!-- Title bar: month navigation lives here, because the month is part of the Plan, not a screen you visit -->
+      <div class="titlebar">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="app-name">INAB</div>
+        <div class="monthnav">
+          <button type="button" id="prev-month" title="Previous month">‹</button>
+          <div class="month" id="month-label">November 2026</div>
+          <button type="button" id="next-month" title="Next month">›</button>
+        </div>
+        <div class="titlebar-spacer"></div>
+        <div class="tb-actions">
+          <div class="rta-pill">
+            <span class="lbl">Ready to Assign</span>
+            <span class="val"><span class="ph" id="rta-pill-val" data-v="$212.44"></span></span>
+          </div>
+          <button type="button" class="tb-btn" data-open="accounts">Accounts</button>
+          <button type="button" class="tb-btn" id="btn-jump">Jump to…</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <!-- Fork A: Ready to Assign as a wide banner -->
+        <div class="rta-banner">
+          <div class="rta-figure">
+            <span class="lbl">Ready to Assign</span>
+            <span class="val"><span class="ph" id="rta-banner-val" data-v="$212.44"></span></span>
+          </div>
+          <div class="rta-note" id="rta-note">
+            Money you hold that no category has a claim on yet. Give it a job before the month runs.
+          </div>
+          <div class="rta-spacer"></div>
+          <div class="rta-actions">
+            <button type="button" class="btn" id="btn-move-2">Move money</button>
+            <button type="button" class="btn primary" id="btn-assign-2">Assign all</button>
+          </div>
+        </div>
+
+        <div class="ribbon">
+          <span class="soon">Soon</span>
+          <strong>The Plan is not built yet.</strong>
+          <span class="ribbon-line"
+            >Categories, Ready to Assign and card reserves arrive with the envelope budget.</span
+          >
+          <span class="sp"></span>
+          <span class="ribbon-controls"
+            ><span class="proto-tag">Prototype</span>
+            <button type="button" id="btn-ph-toggle">Hide sample amounts</button></span
+          >
+        </div>
+
+        <!-- Surface 1: Plan -->
+        <div class="plan" id="plan">
+          <table class="grid" id="plan-table">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col" class="num col-money">Assigned</th>
+                <th scope="col" class="num col-money">Activity</th>
+                <th scope="col" class="num col-avail">Available</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row">
+                <td><span class="twist">▾</span>Immediate Obligations</td>
+                <td class="num"><span class="ph" data-v="$3,035.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$2,662.29"></span></td>
+                <td class="num"><span class="ph" data-v="$372.71"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Rent</td>
+                <td class="num"><span class="ph" data-v="$1,850.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$1,850.00"></span></td>
+                <td class="num"><span class="avail-chip zero ph" data-v="$0.00"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Electric</td>
+                <td class="num"><span class="ph" data-v="$140.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$118.43"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$21.57"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Water</td>
+                <td class="num"><span class="ph" data-v="$60.00"></span></td>
+                <td class="num"><span class="ph" data-v="$0.00"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$60.00"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Internet</td>
+                <td class="num"><span class="ph" data-v="$85.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$85.00"></span></td>
+                <td class="num"><span class="avail-chip zero ph" data-v="$0.00"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Groceries</td>
+                <td class="num"><span class="ph" data-v="$720.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$512.66"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$207.34"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Transportation</td>
+                <td class="num"><span class="ph" data-v="$180.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$96.20"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$83.80"></span></td>
+              </tr>
+
+              <tr class="group-row">
+                <td><span class="twist">▾</span>True Expenses</td>
+                <td class="num"><span class="ph" data-v="$434.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$355.00"></span></td>
+                <td class="num"><span class="ph" data-v="$2,265.00"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Car Maintenance</td>
+                <td class="num"><span class="ph" data-v="$120.00"></span></td>
+                <td class="num"><span class="ph" data-v="$0.00"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$640.00"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Home Repair</td>
+                <td class="num"><span class="ph" data-v="$200.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$310.00"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$1,145.00"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Renters Insurance</td>
+                <td class="num"><span class="ph" data-v="$24.00"></span></td>
+                <td class="num"><span class="ph" data-v="$0.00"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$168.00"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Medical</td>
+                <td class="num"><span class="ph" data-v="$90.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$45.00"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$312.00"></span></td>
+              </tr>
+
+              <tr class="group-row">
+                <td><span class="twist">▾</span>Quality of Life</td>
+                <td class="num"><span class="ph" data-v="$385.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$326.14"></span></td>
+                <td class="num"><span class="ph" data-v="$323.86"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Dining Out</td>
+                <td class="num"><span class="ph" data-v="$260.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$284.15"></span></td>
+                <td class="num"><span class="avail-chip over ph" data-v="-$24.15"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Hobbies</td>
+                <td class="num"><span class="ph" data-v="$75.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$41.99"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$118.01"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Gifts</td>
+                <td class="num"><span class="ph" data-v="$50.00"></span></td>
+                <td class="num"><span class="ph" data-v="$0.00"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$230.00"></span></td>
+              </tr>
+
+              <tr class="group-row">
+                <td><span class="twist">▾</span>Credit Card Payments</td>
+                <td class="num"><span class="ph" data-v="$410.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$410.00"></span></td>
+                <td class="num"><span class="ph" data-v="$186.40"></span></td>
+              </tr>
+              <tr class="cat-row">
+                <td>Blue Card<span class="reserve-tag">cash reserved for this card</span></td>
+                <td class="num"><span class="ph" data-v="$410.00"></span></td>
+                <td class="num neg"><span class="ph" data-v="-$410.00"></span></td>
+                <td class="num"><span class="avail-chip ph" data-v="$186.40"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Assign / move money popover -->
+        <div class="pop" id="pop">
+          <h3 id="pop-title">Assign to Groceries</h3>
+          <div class="pop-sub">November 2026 <span class="proto-tag">Prototype</span></div>
+          <div id="pop-move" style="display: none">
+            <label for="pop-from">Take from</label>
+            <select id="pop-from">
+              <option>Ready to Assign</option>
+              <option>Groceries</option>
+              <option>Hobbies</option>
+              <option>Gifts</option>
+            </select>
+          </div>
+          <label for="pop-amount">Amount</label>
+          <input id="pop-amount" type="text" value="$0.00" />
+          <div class="pop-foot">
+            <span class="proto-tag">Nothing is saved</span>
+            <span class="sp"></span>
+            <button type="button" class="btn" data-pop-close>Cancel</button>
+            <button type="button" class="btn primary" data-pop-close>Assign</button>
+          </div>
+        </div>
+
+        <div class="scrim" id="scrim"></div>
+
+        <!-- Surface 2: Accounts -->
+        <section class="surface" id="s-accounts" aria-label="Accounts">
+          <div class="surface-head">
+            <h2>Accounts</h2>
+            <span class="sub">5 accounts</span>
+            <span class="sp"></span>
+            <button type="button" class="btn" data-close>Back to the Plan <kbd>esc</kbd></button>
+          </div>
+          <div class="narrow-note">
+            At this width the drawer hides the account class column and the last reconciliation
+            date. Both move under the account name.
+          </div>
+          <div class="surface-body">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th scope="col">Account</th>
+                  <th scope="col" class="hide-narrow">Class</th>
+                  <th scope="col" class="num col-money">Balance</th>
+                  <th scope="col" class="hide-narrow">Last reconciled</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="cat-row" data-open="register">
+                  <td>
+                    Everyday Checking
+                    <div class="row-sub">Cash · reconciled Nov 14, 2026</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Cash</span></td>
+                  <td class="num">$2,418.73</td>
+                  <td class="hide-narrow">Nov 14, 2026</td>
+                </tr>
+                <tr class="cat-row" data-open="register">
+                  <td>
+                    Shared Savings
+                    <div class="row-sub">Cash · reconciled Oct 31, 2026</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Cash</span></td>
+                  <td class="num">$6,050.00</td>
+                  <td class="hide-narrow">Oct 31, 2026</td>
+                </tr>
+                <tr class="cat-row" data-open="register">
+                  <td>
+                    Blue Card
+                    <div class="row-sub">Credit · reconciled Nov 14, 2026</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Credit</span></td>
+                  <td class="num neg">-$612.40</td>
+                  <td class="hide-narrow">Nov 14, 2026</td>
+                </tr>
+                <tr class="cat-row" data-open="tracking">
+                  <td>
+                    Retirement Fund
+                    <div class="row-sub">Tracking · balance snapshot Nov 1, 2026</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Tracking</span></td>
+                  <td class="num">$48,210.00</td>
+                  <td class="hide-narrow">Balance snapshot Nov 1, 2026</td>
+                </tr>
+                <tr class="cat-row" data-open="tracking">
+                  <td>
+                    Home Value
+                    <div class="row-sub">Tracking · balance snapshot Sep 30, 2026</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Tracking</span></td>
+                  <td class="num">$312,000.00</td>
+                  <td class="hide-narrow">Balance snapshot Sep 30, 2026</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="callout" style="margin-top: 14px">
+              Cash and Credit accounts keep a register and reconcile against a bank balance.
+              Tracking accounts record dated balance snapshots instead. Credit debt is negative.
+            </div>
+          </div>
+        </section>
+
+        <!-- Surface 3: Register -->
+        <section class="surface" id="s-register" aria-label="Register">
+          <div class="surface-head">
+            <h2>Everyday Checking</h2>
+            <span class="sub">Cash</span>
+            <span class="sp"></span>
+            <button type="button" class="btn" data-open="reconcile">Reconcile <kbd>R</kbd></button>
+            <button type="button" class="btn" data-close>Back to the Plan <kbd>esc</kbd></button>
+          </div>
+          <div class="splitbar">
+            <div class="stat">
+              <span class="lbl">Cleared</span><span class="val">$2,480.12</span>
+            </div>
+            <div class="stat">
+              <span class="lbl">Uncleared</span><span class="val neg">-$61.39</span>
+            </div>
+            <div class="stat">
+              <span class="lbl">Working balance</span><span class="val">$2,418.73</span>
+            </div>
+          </div>
+          <div class="narrow-note">
+            At this width the drawer hides the memo and the running balance. The Plan keeps the
+            category names and Available to the left.
+          </div>
+          <div class="surface-body">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th scope="col" style="width: 92px">Date</th>
+                  <th scope="col">Payee</th>
+                  <th scope="col" class="hide-narrow">Memo</th>
+                  <th scope="col" style="width: 104px">State</th>
+                  <th scope="col" class="num" style="width: 112px">Amount</th>
+                  <th scope="col" class="num hide-narrow" style="width: 120px">Running</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Nov 18</td>
+                  <td>Tollgate Coffee</td>
+                  <td class="hide-narrow"></td>
+                  <td><span class="state-tag">Uncleared</span></td>
+                  <td class="num neg">-$6.40</td>
+                  <td class="num hide-narrow">$2,418.73</td>
+                </tr>
+                <tr>
+                  <td>Nov 17</td>
+                  <td>Harbor Market</td>
+                  <td class="hide-narrow">weekly shop</td>
+                  <td><span class="state-tag">Uncleared</span></td>
+                  <td class="num neg">-$54.99</td>
+                  <td class="num hide-narrow">$2,425.13</td>
+                </tr>
+                <tr>
+                  <td>Nov 15</td>
+                  <td>Paycheck</td>
+                  <td class="hide-narrow"></td>
+                  <td><span class="state-tag cleared">Cleared</span></td>
+                  <td class="num">$2,140.00</td>
+                  <td class="num hide-narrow">$2,480.12</td>
+                </tr>
+                <tr>
+                  <td>Nov 14</td>
+                  <td>Bluecrest Power</td>
+                  <td class="hide-narrow">November bill</td>
+                  <td><span class="state-tag reconciled">Reconciled</span></td>
+                  <td class="num neg">-$118.43</td>
+                  <td class="num hide-narrow">$340.12</td>
+                </tr>
+                <tr>
+                  <td>Nov 12</td>
+                  <td>Rivet Hardware</td>
+                  <td class="hide-narrow">shelf brackets</td>
+                  <td><span class="state-tag reconciled">Reconciled</span></td>
+                  <td class="num neg">-$37.25</td>
+                  <td class="num hide-narrow">$458.55</td>
+                </tr>
+                <tr>
+                  <td>Nov 10</td>
+                  <td>Cedar Lane Pharmacy</td>
+                  <td class="hide-narrow"></td>
+                  <td><span class="state-tag reconciled">Reconciled</span></td>
+                  <td class="num neg">-$22.80</td>
+                  <td class="num hide-narrow">$495.80</td>
+                </tr>
+                <tr>
+                  <td>Nov 08</td>
+                  <td>Nine Pines Garage</td>
+                  <td class="hide-narrow">oil change</td>
+                  <td><span class="state-tag reconciled">Reconciled</span></td>
+                  <td class="num neg">-$96.20</td>
+                  <td class="num hide-narrow">$518.60</td>
+                </tr>
+                <tr>
+                  <td>Nov 05</td>
+                  <td>Harborview Apartments</td>
+                  <td class="hide-narrow">rent</td>
+                  <td><span class="state-tag reconciled">Reconciled</span></td>
+                  <td class="num neg">-$1,850.00</td>
+                  <td class="num hide-narrow">$614.80</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="callout" style="margin-top: 14px">
+              Earlier activity continues above the opening balance of $1,000.00 on Oct 16, 2026. A
+              purchase stays uncleared until the bank posts it.
+            </div>
+          </div>
+        </section>
+
+        <!-- Surface 4: Reconcile -->
+        <section class="surface" id="s-reconcile" aria-label="Reconcile">
+          <div class="surface-head">
+            <h2>Reconcile Everyday Checking</h2>
+            <span class="sp"></span>
+            <span class="proto-tag">Prototype</span>
+            <button type="button" class="btn" id="btn-mismatch">Show a mismatch</button>
+            <button type="button" class="btn" data-close>Back to the Plan <kbd>esc</kbd></button>
+          </div>
+          <div class="surface-body">
+            <div class="pad">
+              <dl class="kv">
+                <dt>Cutoff date</dt>
+                <dd>November 14, 2026</dd>
+                <dt>Bank balance you entered</dt>
+                <dd id="rec-bank">$2,480.12</dd>
+                <dt>Cleared register balance</dt>
+                <dd>$2,480.12</dd>
+                <dt>Difference</dt>
+                <dd id="rec-diff" class="big">$0.00</dd>
+              </dl>
+            </div>
+            <div class="callout good" id="rec-match">
+              <strong>The balances match.</strong> Confirm to save this reconciliation with the
+              entry evidence behind it. Pending purchases stay uncleared and are not counted.
+            </div>
+            <div class="callout bad" id="rec-mismatch" style="display: none">
+              <strong>The balances differ by -$41.18.</strong> Nothing was saved. No adjustment was
+              added. Find the missing or wrong entry in the register, then reconcile again.
+            </div>
+            <div class="pad" style="padding-top: 0">
+              <button type="button" class="btn primary" id="rec-confirm">
+                Save this reconciliation
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Surface 5: Tracking balances -->
+        <section class="surface" id="s-tracking" aria-label="Tracking balances">
+          <div class="surface-head">
+            <h2>Retirement Fund</h2>
+            <span class="sub">Tracking</span>
+            <span class="sp"></span>
+            <button type="button" class="btn" data-close>Back to the Plan <kbd>esc</kbd></button>
+          </div>
+          <div class="splitbar">
+            <div class="stat">
+              <span class="lbl">Last known balance</span><span class="val">$48,210.00</span>
+            </div>
+            <div class="stat">
+              <span class="lbl">Effective</span><span class="val">Nov 1, 2026</span>
+            </div>
+          </div>
+          <div class="surface-body">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th scope="col">Effective date</th>
+                  <th scope="col" class="num col-money">Balance</th>
+                  <th scope="col" class="hide-narrow">Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Nov 1, 2026</td>
+                  <td class="num">$48,210.00</td>
+                  <td class="hide-narrow">Entered by hand</td>
+                </tr>
+                <tr>
+                  <td>Oct 1, 2026</td>
+                  <td class="num">$47,640.00</td>
+                  <td class="hide-narrow">Entered by hand</td>
+                </tr>
+                <tr>
+                  <td>Sep 1, 2026</td>
+                  <td class="num">$46,980.00</td>
+                  <td class="hide-narrow">Entered by hand</td>
+                </tr>
+                <tr>
+                  <td>Aug 1, 2026</td>
+                  <td class="num">$47,115.00</td>
+                  <td class="hide-narrow">Entered by hand</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="callout" style="margin-top: 14px">
+              Snapshots are never added together. The latest effective date is the balance. A
+              Tracking account has no register and never reconciles.
+            </div>
+          </div>
+        </section>
+
+        <!-- Surface 6: Setup and migration review -->
+        <section class="surface" id="s-setup" aria-label="Setup and migration review">
+          <div class="surface-head">
+            <h2>Migration review</h2>
+            <span class="sub">Checking accounts brought over from YNAB</span>
+            <span class="sp"></span>
+            <button type="button" class="btn" data-close>Back to the Plan <kbd>esc</kbd></button>
+          </div>
+          <div class="surface-body">
+            <table class="grid">
+              <thead>
+                <tr>
+                  <th scope="col">Account from the export</th>
+                  <th scope="col" class="hide-narrow">Class</th>
+                  <th scope="col" class="hide-narrow">State</th>
+                  <th scope="col" class="num col-money">Opening balance</th>
+                  <th scope="col">Evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    Everyday Checking
+                    <div class="row-sub">Cash · open</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Cash</span></td>
+                  <td class="hide-narrow">Open</td>
+                  <td class="num">$1,000.00</td>
+                  <td><span class="state-tag reconciled">Complete</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    Shared Savings
+                    <div class="row-sub">Cash · open</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Cash</span></td>
+                  <td class="hide-narrow">Open</td>
+                  <td class="num">$6,000.00</td>
+                  <td><span class="state-tag reconciled">Complete</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    Blue Card
+                    <div class="row-sub">Credit · open</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Credit</span></td>
+                  <td class="hide-narrow">Open</td>
+                  <td class="num neg">-$480.00</td>
+                  <td><span class="state-tag">Bank posting dates missing</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    Old Student Card
+                    <div class="row-sub">Credit · closed</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Credit</span></td>
+                  <td class="hide-narrow">Closed</td>
+                  <td class="num">—</td>
+                  <td><span class="state-tag">Opening balance missing</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    Retirement Fund
+                    <div class="row-sub">Tracking · open</div>
+                  </td>
+                  <td class="hide-narrow"><span class="class-tag">Tracking</span></td>
+                  <td class="hide-narrow">Open</td>
+                  <td class="num">—</td>
+                  <td><span class="state-tag">Observed balance missing</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="callout" style="margin-top: 14px">
+              Your choices stay in a private review file while you work. Nothing reaches the plan
+              until you confirm the whole migration at once. Missing evidence has to be answered
+              first, and a value is never invented for you.
+            </div>
+          </div>
+        </section>
+
+        <!-- Surface 7: Database and backup -->
+        <section class="surface" id="s-database" aria-label="Plan file and backup">
+          <div class="surface-head">
+            <h2>Plan file and backup</h2>
+            <span class="sp"></span>
+            <button type="button" class="btn" data-close>Back to the Plan <kbd>esc</kbd></button>
+          </div>
+          <div class="surface-body">
+            <div class="pad">
+              <dl class="kv">
+                <dt>Open plan</dt>
+                <dd>Household plan</dd>
+                <dt>Where it lives</dt>
+                <dd>A private folder only you can read</dd>
+                <dt>Storage layout</dt>
+                <dd>Up to date</dd>
+                <dt>Last backup</dt>
+                <dd>Nov 18, 2026 at 9:12 AM</dd>
+              </dl>
+            </div>
+            <div class="pad" style="padding-top: 0; display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" class="btn primary">Back up now</button>
+              <button type="button" class="btn">Restore into a new copy</button>
+            </div>
+            <div class="callout">
+              A restore always writes a new copy and never replaces the plan you have open. Inspect
+              the copy, then choose it on purpose.
+            </div>
+          </div>
+        </section>
+
+        <!-- Jump overlay: how the smaller surfaces stay reachable without a sidebar -->
+        <div class="jump" id="jump">
+          <div class="jump-field">Jump to an account or a task…</div>
+          <ul>
+            <li class="sec">Accounts</li>
+            <li data-open="register">
+              <span>Everyday Checking</span><span class="sp"></span
+              ><span class="meta">$2,418.73</span><kbd>1</kbd>
+            </li>
+            <li data-open="register">
+              <span>Shared Savings</span><span class="sp"></span><span class="meta">$6,050.00</span
+              ><kbd>2</kbd>
+            </li>
+            <li data-open="register">
+              <span>Blue Card</span><span class="sp"></span><span class="meta">-$612.40</span
+              ><kbd>3</kbd>
+            </li>
+            <li data-open="tracking">
+              <span>Retirement Fund</span><span class="sp"></span
+              ><span class="meta">$48,210.00</span><kbd>4</kbd>
+            </li>
+            <li class="sec">Tasks</li>
+            <li data-open="reconcile">
+              <span>Reconcile an account</span><span class="sp"></span><kbd>R</kbd>
+            </li>
+            <li data-open="tracking">
+              <span>Record a balance snapshot</span><span class="sp"></span><kbd>S</kbd>
+            </li>
+            <li data-open="setup"><span>Migration review</span></li>
+            <li data-open="database"><span>Plan file and backup</span></li>
+            <li class="sec">Later</li>
+            <li class="soon-item">
+              <span>Weekly review</span><span class="sp"></span><span class="soon-tag">Soon</span>
+            </li>
+            <li class="soon-item">
+              <span>Bank sync</span><span class="sp"></span><span class="soon-tag">Soon</span>
+            </li>
+            <li class="soon-item">
+              <span>Order matching</span><span class="sp"></span><span class="soon-tag">Soon</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <!-- /stage -->
+
+      <!-- Keyboard first: the hints change with where you are -->
+      <div class="keybar" id="keybar">
+        <span class="where" id="keybar-where">Plan</span>
+        <span id="keybar-hints"></span>
+        <span class="sp"></span>
+        <span class="hint" id="keybar-tail"></span>
+      </div>
+    </div>
+    <!-- /window -->
+
+    <script>
+      window.STUDIO_LAYOUTS = ["banner-sheet", "pill-sheet", "banner-drawer", "pill-drawer"];
+
+      (function () {
+        var app = document.getElementById("app");
+        var jump = document.getElementById("jump");
+        var pop = document.getElementById("pop");
+        var scrim = document.getElementById("scrim");
+        var planBody = document.querySelector("#plan-table tbody");
+        var catRows = Array.prototype.slice.call(planBody.querySelectorAll("tr.cat-row"));
+        var selected = 4; // Groceries
+
+        var SURFACES = {
+          accounts: "s-accounts",
+          register: "s-register",
+          reconcile: "s-reconcile",
+          tracking: "s-tracking",
+          setup: "s-setup",
+          database: "s-database",
+        };
+
+        var SURFACE_KEYS = {
+          accounts: "Accounts",
+          register: "Register",
+          reconcile: "Reconcile",
+          tracking: "Tracking balances",
+          setup: "Migration review",
+          database: "Plan file and backup",
+        };
+
+        /* ---------- layout variants ---------- */
+
+        function applyVariant(key) {
+          if (window.STUDIO_LAYOUTS.indexOf(key) === -1) key = "banner-sheet";
+          var parts = key.split("-");
+          app.dataset.rta = parts[0];
+          app.dataset.overlay = parts[1];
+          Array.prototype.forEach.call(
+            document.querySelectorAll("#seg-variant button"),
+            function (b) {
+              b.setAttribute("aria-pressed", String(b.dataset.variant === key));
+            },
+          );
+          document.getElementById("variant-readout").textContent = key;
+          var url = new URL(window.location.href);
+          url.searchParams.set("variant", key);
+          history.replaceState(null, "", url);
+        }
+
+        document.getElementById("seg-variant").addEventListener("click", function (e) {
+          var b = e.target.closest("button[data-variant]");
+          if (b) applyVariant(b.dataset.variant);
+        });
+
+        /* ---------- prototype controls ---------- */
+
+        var RTA = {
+          under: {
+            v: "$212.44",
+            note: "Money you hold that no category has a claim on yet. Give it a job before the month runs.",
+          },
+          zero: {
+            v: "$0.00",
+            note: "Every dollar you hold has a job. This is where the month should sit.",
+          },
+          over: {
+            v: "-$84.10",
+            note: "You have assigned more than you hold. Take it back out of a category before you spend it.",
+          },
+        };
+
+        function refreshRta() {
+          var key = app.dataset.state;
+          document.getElementById("rta-banner-val").dataset.v = RTA[key].v;
+          document.getElementById("rta-pill-val").dataset.v = RTA[key].v;
+          document.getElementById("rta-note").textContent =
+            app.dataset.placeholder === "off"
+              ? "There is no amount to show until the envelope budget is built."
+              : RTA[key].note;
+        }
+
+        function applyState(key) {
+          app.dataset.state = key;
+          press("#seg-state", "state", key);
+          refreshRta();
+        }
+
+        function applyPlaceholder(key) {
+          app.dataset.placeholder = key;
+          document.getElementById("btn-ph-toggle").textContent =
+            key === "on" ? "Hide sample amounts" : "Show sample amounts";
+          press("#seg-ph", "ph", key);
+          refreshRta();
+        }
+
+        function applyTheme(key) {
+          if (key === "auto") document.documentElement.removeAttribute("data-theme");
+          else document.documentElement.setAttribute("data-theme", key);
+          press("#seg-theme", "theme", key);
+        }
+
+        function press(sel, attr, key) {
+          Array.prototype.forEach.call(document.querySelectorAll(sel + " button"), function (b) {
+            b.setAttribute("aria-pressed", String(b.dataset[attr] === key));
+          });
+        }
+
+        document.getElementById("seg-state").addEventListener("click", function (e) {
+          var b = e.target.closest("button[data-state]");
+          if (b) applyState(b.dataset.state);
+        });
+
+        document.getElementById("seg-ph").addEventListener("click", function (e) {
+          var b = e.target.closest("button[data-ph]");
+          if (b) applyPlaceholder(b.dataset.ph);
+        });
+
+        document.getElementById("seg-theme").addEventListener("click", function (e) {
+          var b = e.target.closest("button[data-theme]");
+          if (b) applyTheme(b.dataset.theme);
+        });
+
+        document.getElementById("btn-ph-toggle").addEventListener("click", function () {
+          applyPlaceholder(app.dataset.placeholder === "on" ? "off" : "on");
+        });
+
+        /* ---------- months ---------- */
+
+        var MONTHS = [
+          "June 2026",
+          "July 2026",
+          "August 2026",
+          "September 2026",
+          "October 2026",
+          "November 2026",
+          "December 2026",
+          "January 2027",
+        ];
+        var monthIndex = 5;
+
+        function setMonth(i) {
+          monthIndex = Math.max(0, Math.min(MONTHS.length - 1, i));
+          document.getElementById("month-label").textContent = MONTHS[monthIndex];
+        }
+
+        document.getElementById("prev-month").addEventListener("click", function () {
+          setMonth(monthIndex - 1);
+        });
+        document.getElementById("next-month").addEventListener("click", function () {
+          setMonth(monthIndex + 1);
+        });
+
+        /* ---------- surfaces ---------- */
+
+        function openSurface(name) {
+          var id = SURFACES[name];
+          if (!id) return;
+          closePop();
+          closeJump();
+          Array.prototype.forEach.call(document.querySelectorAll(".surface"), function (s) {
+            s.classList.toggle("active", s.id === id);
+          });
+          app.classList.add("open");
+          setKeybar(name);
+        }
+
+        function closeSurface() {
+          Array.prototype.forEach.call(document.querySelectorAll(".surface"), function (s) {
+            s.classList.remove("active");
+          });
+          app.classList.remove("open");
+          setKeybar(null);
+        }
+
+        var PLAN_HINTS = [
+          ["↑↓", "Category"],
+          ["A", "Assign"],
+          ["M", "Move money"],
+          ["⌘[ ⌘]", "Month"],
+          ["G", "Accounts"],
+          ["⌘K", "Jump"],
+        ];
+
+        var SURFACE_HINTS = {
+          accounts: [
+            ["R", "Reconcile"],
+            ["T", "Tracking balances"],
+            ["⌘K", "Jump"],
+          ],
+          register: [
+            ["R", "Reconcile this account"],
+            ["⌘K", "Jump"],
+          ],
+          reconcile: [["⌘K", "Jump"]],
+          tracking: [["⌘K", "Jump"]],
+          setup: [["⌘K", "Jump"]],
+          database: [["⌘K", "Jump"]],
+        };
+
+        function renderHints(pairs) {
+          return pairs
+            .map(function (p) {
+              var keys = p[0]
+                .split(" ")
+                .map(function (k) {
+                  return "<kbd>" + k + "</kbd>";
+                })
+                .join("");
+              return '<span class="hint">' + keys + " " + p[1] + "</span>";
+            })
+            .join("");
+        }
+
+        function setKeybar(name) {
+          document.getElementById("keybar-where").textContent = name ? SURFACE_KEYS[name] : "Plan";
+          document.getElementById("keybar-hints").innerHTML = renderHints(
+            name ? SURFACE_HINTS[name] : PLAN_HINTS,
+          );
+          document.getElementById("keybar-tail").innerHTML = name
+            ? "<kbd>esc</kbd> Back to the Plan"
+            : "<kbd>R</kbd> Reconcile";
+        }
+
+        document.addEventListener("click", function (e) {
+          var opener = e.target.closest("[data-open]");
+          if (opener) {
+            openSurface(opener.dataset.open);
+            return;
+          }
+          if (e.target.closest("[data-close]")) {
+            closeSurface();
+            return;
+          }
+          if (e.target === scrim) {
+            closeSurface();
+            return;
+          }
+        });
+
+        /* ---------- jump overlay ---------- */
+
+        function openJump() {
+          closePop();
+          app.classList.add("jumping");
+        }
+        function closeJump() {
+          app.classList.remove("jumping");
+        }
+
+        document.getElementById("btn-jump").addEventListener("click", function (e) {
+          e.stopPropagation();
+          app.classList.contains("jumping") ? closeJump() : openJump();
+        });
+
+        document.addEventListener("click", function (e) {
+          if (
+            app.classList.contains("jumping") &&
+            !jump.contains(e.target) &&
+            !e.target.closest("#btn-jump")
+          )
+            closeJump();
+        });
+
+        /* ---------- assign / move popover ---------- */
+
+        function selectRow(i, reveal) {
+          selected = Math.max(0, Math.min(catRows.length - 1, i));
+          catRows.forEach(function (r, n) {
+            r.classList.toggle("selected", n === selected);
+          });
+          if (reveal) catRows[selected].scrollIntoView({ block: "nearest" });
+        }
+
+        function openPop(mode) {
+          if (app.classList.contains("open")) return;
+          var row = catRows[selected];
+          var name = row.cells[0].textContent.replace("cash reserved for this card", "").trim();
+          document.getElementById("pop-title").textContent =
+            (mode === "move" ? "Move money into " : "Assign to ") + name;
+          document.getElementById("pop-move").style.display = mode === "move" ? "block" : "none";
+          var rect = row.getBoundingClientRect();
+          var stage = document.querySelector(".stage").getBoundingClientRect();
+          var top = Math.min(rect.bottom - stage.top + 4, stage.height - 238);
+          pop.style.top = Math.max(8, top) + "px";
+          pop.style.left = Math.max(12, stage.width - 326) + "px";
+          pop.classList.add("active");
+          document.getElementById("pop-amount").focus();
+          document.getElementById("pop-amount").select();
+        }
+
+        function closePop() {
+          pop.classList.remove("active");
+        }
+
+        Array.prototype.forEach.call(pop.querySelectorAll("[data-pop-close]"), function (b) {
+          b.addEventListener("click", closePop);
+        });
+
+        planBody.addEventListener("click", function (e) {
+          var row = e.target.closest("tr.cat-row");
+          if (row) selectRow(catRows.indexOf(row));
+        });
+
+        document.getElementById("btn-assign-2").addEventListener("click", function () {
+          openPop("assign");
+        });
+        document.getElementById("btn-move-2").addEventListener("click", function () {
+          openPop("move");
+        });
+
+        /* ---------- reconcile prototype states ---------- */
+
+        var mismatch = false;
+        document.getElementById("btn-mismatch").addEventListener("click", function () {
+          mismatch = !mismatch;
+          document.getElementById("rec-bank").textContent = mismatch ? "$2,438.94" : "$2,480.12";
+          document.getElementById("rec-diff").textContent = mismatch ? "-$41.18" : "$0.00";
+          document.getElementById("rec-diff").className = mismatch ? "big neg" : "big";
+          document.getElementById("rec-match").style.display = mismatch ? "none" : "block";
+          document.getElementById("rec-mismatch").style.display = mismatch ? "block" : "none";
+          document.getElementById("rec-confirm").disabled = mismatch;
+          this.textContent = mismatch ? "Show a match" : "Show a mismatch";
+        });
+
+        /* ---------- keyboard ---------- */
+
+        document.addEventListener("keydown", function (e) {
+          var typing = e.target.tagName === "INPUT" || e.target.tagName === "SELECT";
+          var k = e.key.toLowerCase();
+
+          if (e.metaKey && k === "k") {
+            e.preventDefault();
+            app.classList.contains("jumping") ? closeJump() : openJump();
+            return;
+          }
+          if (e.metaKey && e.key === "[") {
+            e.preventDefault();
+            setMonth(monthIndex - 1);
+            return;
+          }
+          if (e.metaKey && e.key === "]") {
+            e.preventDefault();
+            setMonth(monthIndex + 1);
+            return;
+          }
+          if (e.metaKey) return;
+
+          if (e.key === "Escape") {
+            if (pop.classList.contains("active")) {
+              closePop();
+              return;
+            }
+            if (app.classList.contains("jumping")) {
+              closeJump();
+              return;
+            }
+            closeSurface();
+            return;
+          }
+
+          if (typing) return;
+
+          if (app.classList.contains("jumping")) {
+            if (k === "1") openSurface("register");
+            if (k === "2") openSurface("register");
+            if (k === "3") openSurface("register");
+            if (k === "4") openSurface("tracking");
+            if (k === "r") openSurface("reconcile");
+            if (k === "s") openSurface("tracking");
+            return;
+          }
+
+          if (app.classList.contains("open")) {
+            if (k === "r") openSurface("reconcile");
+            if (k === "s" || k === "t") openSurface("tracking");
+            return;
+          }
+
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            selectRow(selected + 1, true);
+            return;
+          }
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            selectRow(selected - 1, true);
+            return;
+          }
+          if (k === "a") {
+            e.preventDefault();
+            openPop("assign");
+            return;
+          }
+          if (k === "m") {
+            e.preventDefault();
+            openPop("move");
+            return;
+          }
+          if (k === "g") {
+            e.preventDefault();
+            openSurface("accounts");
+            return;
+          }
+          if (k === "r") {
+            e.preventDefault();
+            openSurface("reconcile");
+            return;
+          }
+          if (k === "t") {
+            e.preventDefault();
+            openSurface("tracking");
+            return;
+          }
+          if (e.key === "?") {
+            e.preventDefault();
+            openJump();
+            return;
+          }
+        });
+
+        /* ---------- boot ---------- */
+
+        applyVariant(new URL(window.location.href).searchParams.get("variant") || "banner-sheet");
+        applyState("under");
+        applyPlaceholder("on");
+        applyTheme("auto");
+        selectRow(selected);
+        setKeybar(null);
+      })();
+    </script>
+  </body>
+</html>

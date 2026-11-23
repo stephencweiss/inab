@@ -1,0 +1,2748 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="layouts" content="pinned-grouped,pinned-flat,onselect-grouped,onselect-flat" />
+    <title>INAB — document ledger</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #d8d8de;
+        --bg: #ffffff;
+        --bg-sidebar: #eceaf0;
+        --bg-sidebar-2: #e6e4ec;
+        --bg-inspector: #f7f7fa;
+        --bg-bar: #f4f4f7;
+        --bg-head: #fbfbfd;
+        --bg-chip: rgba(0, 0, 0, 0.06);
+        --bg-soon: rgba(0, 0, 0, 0.05);
+        --text: #1d1d20;
+        --dim: #6b6b73;
+        --faint: #9a9aa3;
+        --line: rgba(0, 0, 0, 0.1);
+        --line-2: rgba(0, 0, 0, 0.16);
+        --accent: #0a62c9;
+        --accent-soft: rgba(10, 98, 201, 0.12);
+        --on-accent: #ffffff;
+        --hover: rgba(0, 0, 0, 0.045);
+        --neg: #b02a20;
+        --pos: #16723a;
+        --warn: #8a5900;
+        --warn-bg: rgba(216, 160, 0, 0.14);
+        --ok-bg: rgba(22, 114, 58, 0.12);
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.16);
+        --sidebar-w: 208px;
+        --inspector-w: 284px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-appearance="light"]) {
+          --page: #131316;
+          --bg: #1d1d20;
+          --bg-sidebar: #232328;
+          --bg-sidebar-2: #1f1f24;
+          --bg-inspector: #232328;
+          --bg-bar: #2a2a30;
+          --bg-head: #232328;
+          --bg-chip: rgba(255, 255, 255, 0.09);
+          --bg-soon: rgba(255, 255, 255, 0.07);
+          --text: #f2f2f5;
+          --dim: #a0a0a9;
+          --faint: #75757e;
+          --line: rgba(255, 255, 255, 0.11);
+          --line-2: rgba(255, 255, 255, 0.18);
+          --accent: #2f7fe8;
+          --accent-soft: rgba(47, 127, 232, 0.2);
+          --on-accent: #ffffff;
+          --hover: rgba(255, 255, 255, 0.06);
+          --neg: #f0796c;
+          --pos: #5ed08a;
+          --warn: #e8bd5a;
+          --warn-bg: rgba(232, 189, 90, 0.16);
+          --ok-bg: rgba(94, 208, 138, 0.14);
+          --shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+      }
+      :root[data-appearance="dark"] {
+        --page: #131316;
+        --bg: #1d1d20;
+        --bg-sidebar: #232328;
+        --bg-sidebar-2: #1f1f24;
+        --bg-inspector: #232328;
+        --bg-bar: #2a2a30;
+        --bg-head: #232328;
+        --bg-chip: rgba(255, 255, 255, 0.09);
+        --bg-soon: rgba(255, 255, 255, 0.07);
+        --text: #f2f2f5;
+        --dim: #a0a0a9;
+        --faint: #75757e;
+        --line: rgba(255, 255, 255, 0.11);
+        --line-2: rgba(255, 255, 255, 0.18);
+        --accent: #2f7fe8;
+        --accent-soft: rgba(47, 127, 232, 0.2);
+        --on-accent: #ffffff;
+        --hover: rgba(255, 255, 255, 0.06);
+        --neg: #f0796c;
+        --pos: #5ed08a;
+        --warn: #e8bd5a;
+        --warn-bg: rgba(232, 189, 90, 0.16);
+        --ok-bg: rgba(94, 208, 138, 0.14);
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font:
+          13px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Text",
+          "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .neg {
+        color: var(--neg);
+      }
+      .pos {
+        color: var(--pos);
+      }
+
+      /* ---------- studio bar (prototype only) ---------- */
+      .studio {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-bar);
+      }
+      .studio-tag {
+        font-size: 10px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--faint);
+        border: 1px solid var(--line-2);
+        border-radius: 4px;
+        padding: 2px 6px;
+      }
+      .studio-group {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .studio-group > span {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      .seg {
+        display: flex;
+        border: 1px solid var(--line-2);
+        border-radius: 7px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .seg button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .seg button + button {
+        border-left: 1px solid var(--line);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .studio-key {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--dim);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: nowrap;
+      }
+      .studio-note {
+        flex: 0 0 100%;
+        font-size: 11.5px;
+        color: var(--faint);
+        margin: 0;
+      }
+
+      /* ---------- window ---------- */
+      .frame {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        padding: 14px;
+      }
+      .window {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        border: 1px solid var(--line-2);
+        border-radius: 11px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .titlebar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 12px;
+        background: linear-gradient(var(--bg-head), var(--bg-bar));
+        border-bottom: 1px solid var(--line);
+      }
+      .lights {
+        display: flex;
+        gap: 7px;
+        margin-right: 4px;
+      }
+      .lights i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: block;
+      }
+      .lights i:nth-child(1) {
+        background: #ec6a5f;
+      }
+      .lights i:nth-child(2) {
+        background: #f4bf50;
+      }
+      .lights i:nth-child(3) {
+        background: #61c454;
+      }
+      .win-title {
+        flex: 1 1 auto;
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .icon-btn {
+        appearance: none;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        width: 26px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dim);
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+      .icon-btn:hover {
+        background: var(--hover);
+      }
+      .icon-btn[aria-pressed="true"] {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .icon-btn svg {
+        width: 15px;
+        height: 15px;
+        display: block;
+      }
+
+      .panes {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+      }
+
+      /* ---------- sidebar ---------- */
+      .sidebar {
+        flex: 0 0 var(--sidebar-w);
+        width: var(--sidebar-w);
+        background: linear-gradient(var(--bg-sidebar), var(--bg-sidebar-2));
+        border-right: 1px solid var(--line);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px 8px 16px;
+        transition:
+          flex-basis 0.2s ease,
+          width 0.2s ease,
+          opacity 0.16s ease;
+      }
+      .window.no-sidebar .sidebar {
+        flex-basis: 0;
+        width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        opacity: 0;
+        border-right: 0;
+      }
+      .src-head {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+        padding: 10px 8px 4px;
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .src-head .num {
+        font-size: 11px;
+        letter-spacing: 0;
+        text-transform: none;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      .src {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        color: var(--text);
+      }
+      .src:hover {
+        background: var(--hover);
+      }
+      .src[aria-current="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .src[aria-current="true"] .src-sub,
+      .src[aria-current="true"] .src-amt,
+      .src[aria-current="true"] .dot {
+        color: var(--on-accent);
+        opacity: 0.92;
+      }
+      .src-main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .src-name {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .src-sub {
+        display: block;
+        font-size: 11px;
+        color: var(--dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .src-sub.split {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .src-sub.split span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .src-sub.split span:last-child {
+        flex: 0 0 auto;
+      }
+      .src-amt {
+        flex: 0 0 auto;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .src.indent {
+        padding-left: 14px;
+      }
+      .src.soon,
+      .src.soon .src-name {
+        color: var(--faint);
+      }
+      .pill {
+        flex: 0 0 auto;
+        font-size: 9.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        background: var(--bg-soon);
+        color: var(--faint);
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex: 0 0 auto;
+        background: var(--faint);
+      }
+      .dot.cash {
+        background: #3a8fdb;
+      }
+      .dot.credit {
+        background: #c98a2e;
+      }
+      .dot.tracking {
+        background: #7e78c8;
+      }
+      .badge-warn {
+        flex: 0 0 auto;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--warn-bg);
+        color: var(--warn);
+        font-size: 10px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ---------- center ---------- */
+      .center {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        container-type: inline-size;
+      }
+      .pane-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-head);
+      }
+      .pane-head h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .pane-head p {
+        margin: 2px 0 0;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .head-main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .head-acts {
+        flex: 0 0 auto;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .btn {
+        appearance: none;
+        border: 1px solid var(--line-2);
+        border-radius: 6px;
+        background: var(--bg);
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--hover);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+      .btn.primary:hover {
+        filter: brightness(1.07);
+      }
+      .btn[disabled] {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .btn.wide {
+        width: 100%;
+        text-align: center;
+      }
+      .pane-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: 0;
+      }
+      .pane-foot {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 18px;
+        padding: 8px 16px;
+        border-top: 1px solid var(--line);
+        background: var(--bg-head);
+        font-size: 11.5px;
+      }
+      .foot-stat {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .foot-stat b {
+        font-weight: 600;
+      }
+      .foot-stat span {
+        color: var(--dim);
+      }
+      .legend {
+        display: flex;
+        gap: 12px;
+        margin-left: auto;
+        color: var(--dim);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .keys {
+        flex: 1 0 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        align-items: center;
+        margin-top: 2px;
+        padding-top: 7px;
+        border-top: 1px solid var(--line);
+        color: var(--dim);
+      }
+      .keys span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      kbd {
+        display: inline-block;
+        min-width: 17px;
+        padding: 1px 4px;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        background: var(--bg-inspector);
+        font: inherit;
+        font-size: 10.5px;
+        text-align: center;
+        color: var(--dim);
+      }
+      .memo-input {
+        width: 100%;
+        padding: 5px 7px;
+        border: 1px solid var(--accent, var(--line));
+        border-radius: 6px;
+        background: var(--bg-pane, transparent);
+        color: inherit;
+        font: inherit;
+        font-size: 12px;
+      }
+      .soon-note h3 .chip {
+        margin-left: 6px;
+      }
+
+      /* ---------- tables ---------- */
+      table.grid {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      table.grid th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--bg-head);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--faint);
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      table.grid td {
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      table.grid td.clip {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      table.grid tr.row {
+        cursor: pointer;
+      }
+      table.grid tr.row:hover td {
+        background: var(--hover);
+      }
+      table.grid tr.row[aria-selected="true"] td {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      table.grid tr.row[aria-selected="true"] .neg,
+      table.grid tr.row[aria-selected="true"] .pos,
+      table.grid tr.row[aria-selected="true"] .muted {
+        color: var(--on-accent);
+      }
+      table.grid tr.row[aria-selected="true"] .chip {
+        background: rgba(255, 255, 255, 0.22);
+        color: var(--on-accent);
+      }
+      tr.group td {
+        background: var(--bg-chip);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      .right {
+        text-align: right;
+      }
+      .muted {
+        color: var(--dim);
+      }
+      .c-date {
+        width: 62px;
+      }
+      .c-state {
+        width: 26px;
+      }
+      .c-amt {
+        width: 86px;
+      }
+      .c-bal {
+        width: 90px;
+      }
+      .c-memo {
+        display: none;
+        width: 24%;
+      }
+      .c-class {
+        width: 74px;
+      }
+      .c-flag {
+        width: 106px;
+      }
+      .c-day {
+        width: 98px;
+      }
+      .c-money {
+        width: 104px;
+      }
+      .c-when {
+        display: none;
+        width: 116px;
+      }
+      .state-word {
+        display: none;
+      }
+      @container (max-width:559px) {
+        table.grid th,
+        table.grid td {
+          padding-left: 8px;
+          padding-right: 8px;
+        }
+      }
+      @container (max-width:659px) {
+        td.c-state .chip {
+          background: transparent;
+          padding: 0;
+        }
+      }
+      @container (min-width:560px) {
+        .c-memo {
+          display: table-cell;
+        }
+        .c-when {
+          display: table-cell;
+        }
+        .c-flag {
+          width: 116px;
+        }
+        .c-money {
+          width: 112px;
+        }
+        .c-date {
+          width: 70px;
+        }
+        .c-amt {
+          width: 92px;
+        }
+        .c-bal {
+          width: 96px;
+        }
+      }
+      @container (min-width:660px) {
+        .c-state {
+          width: 104px;
+        }
+        .state-word {
+          display: inline;
+        }
+        .c-date {
+          width: 84px;
+        }
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        background: var(--bg-chip);
+        border-radius: 9px;
+        padding: 1px 6px;
+        font-size: 11px;
+        color: var(--dim);
+      }
+      .chip .dot {
+        width: 6px;
+        height: 6px;
+      }
+      .dot.reconciled {
+        background: #3a8fdb;
+      }
+      .dot.cleared {
+        background: #4fa36a;
+      }
+      .dot.uncleared {
+        background: var(--faint);
+      }
+
+      /* ---------- cards & blocks ---------- */
+      .stack {
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--bg-head);
+        overflow: hidden;
+      }
+      .card > h2 {
+        margin: 0;
+        padding: 9px 13px;
+        font-size: 12px;
+        font-weight: 600;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-chip);
+      }
+      .card-body {
+        padding: 11px 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .kv {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .kv dt {
+        color: var(--dim);
+        font-size: 12px;
+        margin: 0;
+      }
+      .kv dd {
+        margin: 0;
+        font-size: 12.5px;
+        text-align: right;
+      }
+      .kv.big dd {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .rule {
+        height: 1px;
+        background: var(--line);
+        margin: 1px 0;
+      }
+      .note {
+        border-radius: 7px;
+        padding: 9px 11px;
+        font-size: 12px;
+        line-height: 1.5;
+        background: var(--bg-soon);
+        color: var(--dim);
+      }
+      .note.warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .note.ok {
+        background: var(--ok-bg);
+        color: var(--pos);
+      }
+      .hero {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+        align-items: flex-end;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-head);
+      }
+      .hero-main .label {
+        font-size: 11px;
+        color: var(--dim);
+        display: block;
+      }
+      .hero-main .value {
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        display: block;
+      }
+      .hero-main .value.ghost {
+        color: var(--faint);
+        font-weight: 400;
+      }
+      .proto {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+        border: 1px dashed var(--line-2);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .soon-block {
+        border: 1px dashed var(--line-2);
+        border-radius: 9px;
+        padding: 13px;
+        color: var(--faint);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .soon-block h3 {
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--dim);
+      }
+      .soon-block p {
+        margin: 0;
+        font-size: 12px;
+      }
+      .ghost-cell {
+        color: var(--faint);
+      }
+
+      /* ---------- inspector ---------- */
+      .inspector {
+        flex: 0 0 var(--inspector-w);
+        width: var(--inspector-w);
+        min-width: 0;
+        overflow: hidden auto;
+        background: var(--bg-inspector);
+        border-left: 1px solid var(--line);
+        transition:
+          flex-basis 0.22s ease,
+          width 0.22s ease,
+          opacity 0.18s ease;
+      }
+      .window.no-inspector .inspector {
+        flex-basis: 0;
+        width: 0;
+        opacity: 0;
+        border-left: 0;
+      }
+      .insp-head {
+        position: sticky;
+        top: 0;
+        background: var(--bg-inspector);
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 11px 12px 9px;
+        border-bottom: 1px solid var(--line);
+      }
+      .insp-head h2 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .insp-head p {
+        margin: 2px 0 0;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .insp-body {
+        padding: 11px 12px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .insp-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .insp-group h3 {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .insp-acts {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .empty {
+        padding: 28px 16px;
+        color: var(--faint);
+        font-size: 12px;
+        text-align: center;
+      }
+
+      @media (max-width: 1020px) {
+        :root {
+          --sidebar-w: 192px;
+          --inspector-w: 258px;
+        }
+        .frame {
+          padding: 9px;
+        }
+      }
+      @media (max-width: 820px) {
+        :root {
+          --sidebar-w: 176px;
+          --inspector-w: 240px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="studio">
+      <span class="studio-tag">Studio controls — prototype only</span>
+      <div class="studio-group">
+        <span>Inspector</span>
+        <div class="seg" id="seg-inspector">
+          <button type="button" data-act="variant" data-variant="pinned-grouped">
+            Always open
+          </button>
+          <button type="button" data-act="variant" data-variant="onselect-grouped">
+            On selection
+          </button>
+        </div>
+      </div>
+      <div class="studio-group">
+        <span>Account list</span>
+        <div class="seg" id="seg-accounts">
+          <button type="button" data-act="variant" data-variant="pinned-grouped">
+            Grouped by class
+          </button>
+          <button type="button" data-act="variant" data-variant="pinned-flat">One flat list</button>
+        </div>
+      </div>
+      <div class="studio-group">
+        <span>Appearance</span>
+        <div class="seg" id="seg-appearance">
+          <button type="button" data-act="appearance" data-mode="auto">Auto</button>
+          <button type="button" data-act="appearance" data-mode="light">Light</button>
+          <button type="button" data-act="appearance" data-mode="dark">Dark</button>
+        </div>
+      </div>
+      <span class="studio-key" id="studio-key">?variant=pinned-grouped</span>
+      <p class="studio-note">
+        Static mockup of a Mac window. Invented households, payees and amounts. Nothing is saved and
+        no number is real.
+      </p>
+    </header>
+
+    <div class="frame">
+      <main class="window" id="window">
+        <div class="titlebar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <button
+            class="icon-btn"
+            type="button"
+            data-act="sidebar"
+            id="btn-sidebar"
+            aria-label="Show or hide the sidebar"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1.4" y="2.6" width="13.2" height="10.8" rx="2" />
+              <line x1="6.2" y1="2.6" x2="6.2" y2="13.4" />
+            </svg>
+          </button>
+          <span class="win-title" id="win-title">INAB</span>
+          <button
+            class="icon-btn"
+            type="button"
+            data-act="inspector"
+            id="btn-inspector"
+            aria-label="Show or hide the inspector"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1.4" y="2.6" width="13.2" height="10.8" rx="2" />
+              <line x1="10.4" y1="2.6" x2="10.4" y2="13.4" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="panes">
+          <nav class="sidebar" id="sidebar" aria-label="Sources"></nav>
+          <section class="center" aria-label="Main view">
+            <header class="pane-head" id="pane-head"></header>
+            <div class="pane-body" id="pane-body"></div>
+            <footer class="pane-foot" id="pane-foot" hidden></footer>
+          </section>
+          <aside class="inspector" id="inspector" aria-label="Inspector"></aside>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const LAYOUTS = ["pinned-grouped", "pinned-flat", "onselect-grouped", "onselect-flat"];
+      window.STUDIO_LAYOUTS = LAYOUTS;
+
+      const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+      const money = (cents) => USD.format(cents / 100);
+      const signClass = (cents) => (cents < 0 ? "neg" : cents > 0 ? "pos" : "muted");
+
+      const MONTHS = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+      function shortDate(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return MONTHS[m - 1] + " " + d;
+      }
+      function longDate(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return MONTHS[m - 1] + " " + d + ", " + y;
+      }
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+
+      const CLASS_NAME = {
+        cash: "Cash account",
+        credit: "Credit account",
+        tracking: "Tracking account",
+      };
+      const CLASS_GROUP = { cash: "Cash", credit: "Credit", tracking: "Tracking" };
+      const STATE_NAME = { reconciled: "Reconciled", cleared: "Cleared", uncleared: "Uncleared" };
+
+      const ACCOUNTS = [
+        {
+          id: "checking",
+          name: "Everyday Checking",
+          cls: "cash",
+          opening: 1_942_18,
+          openingDate: "2026-10-31",
+          reconciledThrough: "2026-11-14",
+        },
+        {
+          id: "savings",
+          name: "Joint Savings",
+          cls: "cash",
+          opening: 8_837_59,
+          openingDate: "2026-10-31",
+          reconciledThrough: "2026-11-13",
+        },
+        {
+          id: "pocket",
+          name: "Pocket Cash",
+          cls: "cash",
+          opening: 120_00,
+          openingDate: "2026-10-01",
+          reconciledThrough: null,
+        },
+        {
+          id: "blue",
+          name: "Blue Card",
+          cls: "credit",
+          opening: -480_00,
+          openingDate: "2026-10-31",
+          reconciledThrough: "2026-11-12",
+        },
+        {
+          id: "travel",
+          name: "Travel Card",
+          cls: "credit",
+          opening: -1_600_00,
+          openingDate: "2026-10-31",
+          reconciledThrough: "2026-11-03",
+          needsReview: true,
+        },
+        { id: "retirement", name: "Retirement Fund", cls: "tracking" },
+        { id: "mortgage", name: "Mortgage", cls: "tracking" },
+        { id: "secondcar", name: "Second Car", cls: "tracking" },
+      ];
+
+      const ENTRIES = {
+        checking: [
+          {
+            id: "t1",
+            date: "2026-11-01",
+            payee: "Ridgeway Utilities",
+            memo: "October water and power",
+            amount: -128_40,
+            state: "reconciled",
+            posted: "2026-11-02",
+          },
+          {
+            id: "t2",
+            date: "2026-11-02",
+            payee: "Payroll deposit",
+            memo: "",
+            amount: 2_310_00,
+            state: "reconciled",
+            posted: "2026-11-02",
+          },
+          {
+            id: "t3",
+            date: "2026-11-04",
+            payee: "Harborview Grocery",
+            memo: "Weekly shop",
+            amount: -162_73,
+            state: "reconciled",
+            posted: "2026-11-05",
+          },
+          {
+            id: "t4",
+            date: "2026-11-06",
+            payee: "Cedar Line Transit",
+            memo: "Monthly pass",
+            amount: -96_00,
+            state: "reconciled",
+            posted: "2026-11-06",
+          },
+          {
+            id: "t5",
+            date: "2026-11-09",
+            payee: "Linden Street Cafe",
+            memo: "",
+            amount: -18_45,
+            state: "reconciled",
+            posted: "2026-11-10",
+          },
+          {
+            id: "t6",
+            date: "2026-11-11",
+            payee: "Mallard Hardware",
+            memo: "Porch light",
+            amount: -47_32,
+            state: "reconciled",
+            posted: "2026-11-12",
+          },
+          {
+            id: "t7",
+            date: "2026-11-12",
+            payee: "Payment to Blue Card",
+            memo: "",
+            amount: -300_00,
+            state: "reconciled",
+            posted: "2026-11-13",
+          },
+          {
+            id: "t8",
+            date: "2026-11-13",
+            payee: "Transfer to Joint Savings",
+            memo: "",
+            amount: -400_00,
+            state: "reconciled",
+            posted: "2026-11-13",
+          },
+          {
+            id: "t9",
+            date: "2026-11-14",
+            payee: "Harborview Grocery",
+            memo: "",
+            amount: -143_96,
+            state: "reconciled",
+            posted: "2026-11-14",
+          },
+          {
+            id: "t10",
+            date: "2026-11-16",
+            payee: "Quarry Road Gas",
+            memo: "",
+            amount: -52_10,
+            state: "cleared",
+            posted: "2026-11-17",
+          },
+          {
+            id: "t11",
+            date: "2026-11-17",
+            payee: "Payroll deposit",
+            memo: "",
+            amount: 2_310_00,
+            state: "cleared",
+            posted: "2026-11-17",
+          },
+          {
+            id: "t12",
+            date: "2026-11-18",
+            payee: "Pine and Oak Market",
+            memo: "Holiday order",
+            amount: -214_55,
+            state: "cleared",
+            posted: "2026-11-19",
+          },
+          {
+            id: "t13",
+            date: "2026-11-19",
+            payee: "Bramble Pet Supply",
+            memo: "",
+            amount: -63_20,
+            state: "uncleared",
+            posted: null,
+          },
+          {
+            id: "t14",
+            date: "2026-11-20",
+            payee: "Fern Alley Bakery",
+            memo: "Birthday cake",
+            amount: -38_75,
+            state: "uncleared",
+            posted: null,
+          },
+          {
+            id: "t15",
+            date: "2026-11-21",
+            payee: "Summit Pediatrics",
+            memo: "Visit copay",
+            amount: -45_00,
+            state: "uncleared",
+            posted: null,
+          },
+        ],
+        savings: [
+          {
+            id: "s1",
+            date: "2026-11-01",
+            payee: "Interest",
+            memo: "",
+            amount: 12_41,
+            state: "reconciled",
+            posted: "2026-11-01",
+          },
+          {
+            id: "s2",
+            date: "2026-11-13",
+            payee: "Transfer from Everyday Checking",
+            memo: "",
+            amount: 400_00,
+            state: "reconciled",
+            posted: "2026-11-13",
+          },
+        ],
+        pocket: [
+          {
+            id: "p1",
+            date: "2026-11-05",
+            payee: "Neighborhood market",
+            memo: "Farm stand",
+            amount: -33_75,
+            state: "cleared",
+            posted: "2026-11-05",
+          },
+        ],
+        blue: [
+          {
+            id: "b1",
+            date: "2026-11-02",
+            payee: "Pine and Oak Market",
+            memo: "",
+            amount: -86_14,
+            state: "reconciled",
+            posted: "2026-11-03",
+          },
+          {
+            id: "b2",
+            date: "2026-11-05",
+            payee: "Quarry Road Gas",
+            memo: "",
+            amount: -41_80,
+            state: "reconciled",
+            posted: "2026-11-06",
+          },
+          {
+            id: "b3",
+            date: "2026-11-12",
+            payee: "Payment from Everyday Checking",
+            memo: "",
+            amount: 300_00,
+            state: "reconciled",
+            posted: "2026-11-12",
+          },
+          {
+            id: "b4",
+            date: "2026-11-16",
+            payee: "Harborview Grocery",
+            memo: "",
+            amount: -62_30,
+            state: "cleared",
+            posted: "2026-11-17",
+          },
+          {
+            id: "b5",
+            date: "2026-11-19",
+            payee: "Linden Street Cafe",
+            memo: "",
+            amount: -22_40,
+            state: "uncleared",
+            posted: null,
+          },
+        ],
+        travel: [
+          {
+            id: "v1",
+            date: "2026-11-03",
+            payee: "Cedar Line Transit",
+            memo: "",
+            amount: -88_00,
+            state: "reconciled",
+            posted: "2026-11-03",
+          },
+          {
+            id: "v2",
+            date: "2026-11-08",
+            payee: "Harbor Inn",
+            memo: "Corrected on Nov 18",
+            amount: -214_60,
+            state: "cleared",
+            posted: "2026-11-09",
+          },
+          {
+            id: "v3",
+            date: "2026-11-15",
+            payee: "Mallard Hardware",
+            memo: "",
+            amount: -61_05,
+            state: "uncleared",
+            posted: null,
+          },
+        ],
+      };
+
+      const SNAPSHOTS = {
+        retirement: [
+          { id: "n1", date: "2026-08-31", balance: 44_180_00 },
+          { id: "n2", date: "2026-09-30", balance: 46_902_00 },
+          { id: "n3", date: "2026-10-31", balance: 48_920_00 },
+        ],
+        mortgage: [
+          { id: "m1", date: "2026-09-30", balance: -213_640_00 },
+          { id: "m2", date: "2026-10-31", balance: -212_418_00 },
+        ],
+        secondcar: [],
+      };
+
+      const PLAN_GROUPS = [
+        { name: "Bills", categories: ["Housing", "Water and power", "Phone", "Insurance"] },
+        { name: "Everyday", categories: ["Groceries", "Transport", "Eating out", "Household"] },
+        { name: "Set aside", categories: ["Car repairs", "Gifts", "Travel"] },
+        { name: "Credit card payments", categories: ["Blue Card", "Travel Card"] },
+      ];
+
+      const MAPPINGS = [
+        {
+          id: "g1",
+          source: "Everyday Checking",
+          cls: "cash",
+          closed: false,
+          opening: 1_942_18,
+          openingDate: "2026-10-31",
+          missing: null,
+        },
+        {
+          id: "g2",
+          source: "Joint Savings",
+          cls: "cash",
+          closed: false,
+          opening: 8_837_59,
+          openingDate: "2026-10-31",
+          missing: null,
+        },
+        {
+          id: "g3",
+          source: "Blue Card",
+          cls: "credit",
+          closed: false,
+          opening: -480_00,
+          openingDate: "2026-10-31",
+          missing: null,
+        },
+        {
+          id: "g4",
+          source: "Travel Card",
+          cls: "credit",
+          closed: false,
+          opening: -1_600_00,
+          openingDate: "2026-10-31",
+          missing: "Bank posting dates are not in the export.",
+        },
+        {
+          id: "g5",
+          source: "Old Student Card",
+          cls: "credit",
+          closed: true,
+          opening: 0,
+          openingDate: "2026-10-31",
+          missing: null,
+        },
+        {
+          id: "g6",
+          source: "Retirement Fund",
+          cls: "tracking",
+          closed: false,
+          opening: null,
+          openingDate: null,
+          missing: "No observed balance in the export.",
+        },
+        {
+          id: "g7",
+          source: "Second Car",
+          cls: "tracking",
+          closed: false,
+          opening: null,
+          openingDate: null,
+          missing: "No observed balance in the export.",
+        },
+      ];
+
+      const REVIEWS = [
+        {
+          id: "r1",
+          accountId: "travel",
+          cutoff: "2026-11-03",
+          summary: "An amount changed later",
+          reason: "An amount changed on Nov 8, after this check was recorded.",
+          detail:
+            "The check kept its original evidence. Record a new check to confirm the corrected balance.",
+        },
+        {
+          id: "r2",
+          accountId: "checking",
+          cutoff: "2026-10-31",
+          summary: "The opening date changed",
+          reason: "An opening balance date changed, so this check was marked for a second look.",
+          detail: "The entries it covered are unchanged. Clearing the review records nothing new.",
+        },
+      ];
+
+      const RECONCILE = { accountId: "checking", cutoff: "2026-11-21", shortfall: 42_18 };
+
+      const accountById = (id) => ACCOUNTS.find((a) => a.id === id);
+
+      function withBalances(accountId) {
+        const account = accountById(accountId);
+        let running = account.opening ?? 0;
+        return (ENTRIES[accountId] || []).map((entry) => {
+          running += entry.amount;
+          return Object.assign({}, entry, { balance: running });
+        });
+      }
+
+      function totals(accountId) {
+        const account = accountById(accountId);
+        const rows = ENTRIES[accountId] || [];
+        const cleared = rows
+          .filter((r) => r.state !== "uncleared")
+          .reduce((sum, r) => sum + r.amount, account.opening ?? 0);
+        const uncleared = rows
+          .filter((r) => r.state === "uncleared")
+          .reduce((sum, r) => sum + r.amount, 0);
+        return { cleared, uncleared, working: cleared + uncleared };
+      }
+
+      function latestSnapshot(accountId) {
+        const list = SNAPSHOTS[accountId] || [];
+        return list.length ? list[list.length - 1] : null;
+      }
+
+      function accountBalance(account) {
+        if (account.cls === "tracking") {
+          const snap = latestSnapshot(account.id);
+          return snap ? snap.balance : null;
+        }
+        return totals(account.id).working;
+      }
+
+      function classTotal(cls) {
+        return ACCOUNTS.filter((a) => a.cls === cls).reduce(
+          (sum, a) => sum + (accountBalance(a) ?? 0),
+          0,
+        );
+      }
+
+      const state = {
+        variant: "pinned-grouped",
+        appearance: "auto",
+        section: "register",
+        accountId: "checking",
+        sel: { kind: "none", id: null },
+        sidebar: true,
+        inspector: true,
+        inspectorDismissed: false,
+        memoEdit: null,
+        soon: null,
+        bankAgrees: false,
+      };
+
+      const inspectorMode = () => (state.variant.startsWith("pinned") ? "pinned" : "onselect");
+      const accountsMode = () => (state.variant.endsWith("flat") ? "flat" : "grouped");
+
+      function defaultSelection(section, accountId) {
+        if (inspectorMode() === "onselect") return { kind: "none", id: null };
+        if (section === "register") {
+          const rows = ENTRIES[accountId] || [];
+          return rows.length
+            ? { kind: "entry", id: rows[rows.length - 1].id }
+            : { kind: "account", id: accountId };
+        }
+        if (section === "tracking") {
+          const snap = latestSnapshot(accountId);
+          return snap ? { kind: "snapshot", id: snap.id } : { kind: "account", id: accountId };
+        }
+        if (section === "accounts") return { kind: "account", id: ACCOUNTS[0].id };
+        if (section === "setup") return { kind: "mapping", id: MAPPINGS[3].id };
+        if (section === "review") return { kind: "review", id: REVIEWS[0].id };
+        if (section === "reconcile") return { kind: "reconcile", id: RECONCILE.accountId };
+        return { kind: "plan", id: null };
+      }
+
+      function goto(section, accountId) {
+        state.section = section;
+        if (accountId) state.accountId = accountId;
+        state.sel = defaultSelection(section, state.accountId);
+        if (inspectorMode() === "pinned") state.inspector = true;
+        else state.inspector = state.sel.kind !== "none";
+        render();
+      }
+
+      function select(kind, id, viaKeyboard) {
+        state.sel = { kind, id };
+        state.memoEdit = null;
+        state.soon = null;
+        if (inspectorMode() === "pinned") {
+          state.inspector = true;
+        } else if (viaKeyboard) {
+          state.inspector = state.inspector && !state.inspectorDismissed;
+        } else {
+          state.inspectorDismissed = false;
+          state.inspector = true;
+        }
+        render();
+      }
+
+      /* ---------------- keyboard ---------------- */
+
+      const ROW_KIND = {
+        register: "entry",
+        tracking: "snapshot",
+        accounts: "account",
+        setup: "mapping",
+        review: "review",
+      };
+
+      function currentRowIds() {
+        if (state.section === "register") return withBalances(state.accountId).map((r) => r.id);
+        if (state.section === "tracking")
+          return (SNAPSHOTS[state.accountId] || [])
+            .slice()
+            .reverse()
+            .map((s) => s.id);
+        if (state.section === "accounts") return ACCOUNTS.map((a) => a.id);
+        if (state.section === "setup") return MAPPINGS.map((m) => m.id);
+        if (state.section === "review") return REVIEWS.map((r) => r.id);
+        return [];
+      }
+
+      function moveSelection(step) {
+        const ids = currentRowIds();
+        if (!ids.length) return;
+        const kind = ROW_KIND[state.section];
+        const at = state.sel.kind === kind ? ids.indexOf(state.sel.id) : -1;
+        const next = at < 0 ? (step > 0 ? 0 : ids.length - 1) : at + step;
+        if (next < 0 || next >= ids.length) return;
+        select(kind, ids[next], true);
+      }
+
+      function selectedEntry() {
+        if (state.section !== "register" || state.sel.kind !== "entry") return null;
+        return (ENTRIES[state.accountId] || []).find((r) => r.id === state.sel.id) || null;
+      }
+
+      function toggleCleared() {
+        const row = selectedEntry();
+        if (!row) return;
+        if (row.state === "reconciled") {
+          state.soon = {
+            title: "This entry is inside a balance check",
+            text: "Unclearing it marks that check for review. Open the check and confirm it again afterwards.",
+          };
+        } else {
+          row.state = row.state === "uncleared" ? "cleared" : "uncleared";
+          if (row.state === "uncleared") row.posted = null;
+        }
+        render();
+      }
+
+      function showSoon(title, text) {
+        if (!selectedEntry()) return;
+        state.memoEdit = null;
+        state.soon = { title, text, soon: true };
+        render();
+      }
+
+      function editMemo() {
+        const row = selectedEntry();
+        if (!row) return;
+        state.soon = null;
+        state.memoEdit = row.id;
+        render();
+      }
+
+      function saveMemo(value) {
+        const row = (ENTRIES[state.accountId] || []).find((r) => r.id === state.memoEdit);
+        if (row) row.memo = value.trim();
+        state.memoEdit = null;
+        render();
+      }
+
+      const KEY_ACTIONS = {
+        m: editMemo,
+        c: () =>
+          showSoon(
+            "Categories arrive with the envelope budget",
+            "Until the Plan is built there is nothing to put this entry in.",
+          ),
+        x: toggleCleared,
+        a: () =>
+          showSoon(
+            "Approving arrives with the weekly review",
+            "Approval is your decision about an entry. It stays apart from whether the bank has posted it.",
+          ),
+      };
+
+      document.addEventListener("keydown", (event) => {
+        const tag = (event.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || event.metaKey || event.ctrlKey) return;
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          moveSelection(1);
+          return;
+        }
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          moveSelection(-1);
+          return;
+        }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (state.sel.kind === "none") {
+            const ids = currentRowIds();
+            if (ids.length) state.sel = { kind: ROW_KIND[state.section], id: ids[ids.length - 1] };
+          }
+          state.inspectorDismissed = false;
+          state.inspector = true;
+          render();
+          return;
+        }
+        if (event.key === "Escape") {
+          if (state.memoEdit || state.soon) {
+            state.memoEdit = null;
+            state.soon = null;
+          } else if (inspectorMode() === "onselect") {
+            state.inspector = false;
+            state.inspectorDismissed = true;
+          }
+          render();
+          return;
+        }
+        const action = KEY_ACTIONS[event.key.toLowerCase()];
+        if (action) {
+          event.preventDefault();
+          action();
+        }
+      });
+
+      /* ---------------- sidebar ---------------- */
+
+      function sidebarAccount(account, flat) {
+        const selected =
+          (state.section === "register" ||
+            state.section === "tracking" ||
+            state.section === "reconcile") &&
+          state.accountId === account.id;
+        const balance = accountBalance(account);
+        const target = account.cls === "tracking" ? "tracking" : "register";
+        const warn = account.needsReview
+          ? '<span class="badge-warn" title="A check needs review">!</span>'
+          : "";
+        const open =
+          '<button class="src indent" type="button" data-act="nav" data-section="' +
+          target +
+          '" data-account="' +
+          account.id +
+          '" aria-current="' +
+          selected +
+          '">';
+
+        if (flat) {
+          return (
+            open +
+            '<span class="dot ' +
+            account.cls +
+            '"></span>' +
+            '<span class="src-main"><span class="src-name">' +
+            esc(account.name) +
+            "</span>" +
+            '<span class="src-sub split"><span>' +
+            CLASS_GROUP[account.cls] +
+            "</span>" +
+            '<span class="num">' +
+            (balance === null ? "No balance" : money(balance)) +
+            "</span></span></span>" +
+            warn +
+            "</button>"
+          );
+        }
+        return (
+          open +
+          '<span class="src-main"><span class="src-name">' +
+          esc(account.name) +
+          "</span></span>" +
+          warn +
+          "</button>"
+        );
+      }
+
+      function renderSidebar() {
+        const out = [];
+        out.push('<div style="height:4px"></div>');
+        out.push(
+          '<button class="src soon" type="button" data-act="nav" data-section="plan" aria-current="' +
+            (state.section === "plan") +
+            '">' +
+            '<span class="src-main"><span class="src-name">Plan</span></span><span class="pill">Soon</span></button>',
+        );
+        out.push(
+          '<button class="src" type="button" data-act="nav" data-section="accounts" aria-current="' +
+            (state.section === "accounts") +
+            '">' +
+            '<span class="src-main"><span class="src-name">All accounts</span></span></button>',
+        );
+
+        if (accountsMode() === "grouped") {
+          ["cash", "credit", "tracking"].forEach((cls) => {
+            out.push(
+              '<div class="src-head"><span>' +
+                CLASS_GROUP[cls] +
+                '</span><span class="num">' +
+                money(classTotal(cls)) +
+                "</span></div>",
+            );
+            ACCOUNTS.filter((a) => a.cls === cls).forEach((a) =>
+              out.push(sidebarAccount(a, false)),
+            );
+          });
+        } else {
+          out.push('<div class="src-head"><span>Accounts</span></div>');
+          ACCOUNTS.slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach((a) => out.push(sidebarAccount(a, true)));
+        }
+
+        out.push('<div class="src-head">Work</div>');
+        out.push(
+          '<button class="src" type="button" data-act="nav" data-section="review" aria-current="' +
+            (state.section === "review") +
+            '">' +
+            '<span class="src-main"><span class="src-name">Review</span></span><span class="badge-warn">' +
+            REVIEWS.length +
+            "</span></button>",
+        );
+        out.push(
+          '<button class="src" type="button" data-act="nav" data-section="setup" aria-current="' +
+            (state.section === "setup") +
+            '">' +
+            '<span class="src-main"><span class="src-name">Setup</span></span></button>',
+        );
+        document.getElementById("sidebar").innerHTML = out.join("");
+      }
+
+      /* ---------------- center ---------------- */
+
+      function stateChip(st) {
+        return (
+          '<span class="chip"><span class="dot ' +
+          st +
+          '"></span><span class="state-word">' +
+          STATE_NAME[st] +
+          "</span></span>"
+        );
+      }
+
+      function registerView(account) {
+        const rows = withBalances(account.id);
+        const body =
+          '<table class="grid"><thead><tr>' +
+          '<th class="c-date">Date</th><th>Payee</th><th class="c-memo">Memo</th>' +
+          '<th class="c-state"><span class="state-word">State</span></th><th class="c-amt right">Amount</th><th class="c-bal right">Balance</th>' +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r) =>
+                '<tr class="row" data-act="select" data-kind="entry" data-id="' +
+                r.id +
+                '" aria-selected="' +
+                (state.sel.kind === "entry" && state.sel.id === r.id) +
+                '">' +
+                '<td class="num muted">' +
+                shortDate(r.date) +
+                "</td>" +
+                '<td class="clip">' +
+                esc(r.payee) +
+                "</td>" +
+                '<td class="c-memo clip muted">' +
+                (r.memo ? esc(r.memo) : "") +
+                "</td>" +
+                '<td class="c-state">' +
+                stateChip(r.state) +
+                "</td>" +
+                '<td class="c-amt right num ' +
+                signClass(r.amount) +
+                '">' +
+                money(r.amount) +
+                "</td>" +
+                '<td class="c-bal right num muted">' +
+                money(r.balance) +
+                "</td>" +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table>";
+
+        const t = totals(account.id);
+        const foot =
+          '<div class="foot-stat"><span>Cleared</span><b class="num ' +
+          signClass(t.cleared) +
+          '">' +
+          money(t.cleared) +
+          "</b></div>" +
+          '<div class="foot-stat"><span>Uncleared</span><b class="num ' +
+          signClass(t.uncleared) +
+          '">' +
+          money(t.uncleared) +
+          "</b></div>" +
+          '<div class="foot-stat"><span>Working balance</span><b class="num ' +
+          signClass(t.working) +
+          '">' +
+          money(t.working) +
+          "</b></div>" +
+          '<div class="legend"><span><i class="dot reconciled"></i>Reconciled</span><span><i class="dot cleared"></i>Cleared</span><span><i class="dot uncleared"></i>Uncleared</span></div>' +
+          '<div class="keys"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> Move</span><span><kbd>M</kbd> Memo</span>' +
+          '<span><kbd>X</kbd> Clear</span><span class="muted"><kbd>C</kbd> Category · soon</span>' +
+          '<span class="muted"><kbd>A</kbd> Approve · soon</span>' +
+          "<span><kbd>&#8626;</kbd> Show panel</span><span><kbd>esc</kbd> Hide panel</span></div>";
+
+        return {
+          head: {
+            title: account.name,
+            subtitle:
+              CLASS_NAME[account.cls] +
+              (account.reconciledThrough
+                ? " · Reconciled through " + longDate(account.reconciledThrough)
+                : " · Never reconciled"),
+            actions:
+              '<button class="btn" type="button">New transaction</button>' +
+              '<button class="btn primary" type="button" data-act="nav" data-section="reconcile" data-account="' +
+              account.id +
+              '">Reconcile</button>',
+          },
+          body,
+          foot,
+        };
+      }
+
+      function trackingView(account) {
+        const snaps = (SNAPSHOTS[account.id] || []).slice().reverse();
+        const latest = latestSnapshot(account.id);
+        const hero =
+          '<div class="hero"><div class="hero-main">' +
+          '<span class="label">Last known balance</span>' +
+          (latest
+            ? '<span class="value num ' +
+              signClass(latest.balance) +
+              '">' +
+              money(latest.balance) +
+              "</span>"
+            : '<span class="value ghost">No balance recorded</span>') +
+          '</div><div class="hero-main"><span class="label">Effective date</span><span class="value num" style="font-size:15px">' +
+          (latest ? longDate(latest.date) : "—") +
+          "</span></div></div>";
+
+        const table = snaps.length
+          ? '<table class="grid"><thead><tr><th class="c-day">Date</th><th>Source</th><th class="c-money right">Balance</th></tr></thead><tbody>' +
+            snaps
+              .map(
+                (s) =>
+                  '<tr class="row" data-act="select" data-kind="snapshot" data-id="' +
+                  s.id +
+                  '" aria-selected="' +
+                  (state.sel.kind === "snapshot" && state.sel.id === s.id) +
+                  '">' +
+                  '<td class="c-day num muted">' +
+                  longDate(s.date) +
+                  "</td>" +
+                  "<td>Entered by hand</td>" +
+                  '<td class="c-money right num ' +
+                  signClass(s.balance) +
+                  '">' +
+                  money(s.balance) +
+                  "</td></tr>",
+              )
+              .join("") +
+            "</tbody></table>"
+          : '<p class="empty">No balance has been recorded for this account yet.</p>';
+
+        return {
+          head: {
+            title: account.name,
+            subtitle: "Tracking account · outside the plan",
+            actions: '<button class="btn primary" type="button">Record a balance</button>',
+          },
+          body:
+            hero +
+            table +
+            '<div class="stack"><p class="note">Balances are observations on a stated date, never a total of the entries. An older date never replaces the latest balance.</p></div>',
+          foot:
+            '<div class="foot-stat"><span>Observations</span><b class="num">' +
+            snaps.length +
+            "</b></div>",
+        };
+      }
+
+      function accountsView() {
+        const rowFor = (a) => {
+          const balance = accountBalance(a);
+          const when =
+            a.cls === "tracking"
+              ? latestSnapshot(a.id)
+                ? "Balance " + shortDate(latestSnapshot(a.id).date)
+                : "No balance recorded"
+              : a.reconciledThrough
+                ? longDate(a.reconciledThrough)
+                : "Never";
+          return (
+            '<tr class="row" data-act="select" data-kind="account" data-id="' +
+            a.id +
+            '" aria-selected="' +
+            (state.sel.kind === "account" && state.sel.id === a.id) +
+            '">' +
+            '<td class="clip">' +
+            esc(a.name) +
+            (a.needsReview ? ' <span class="badge-warn">!</span>' : "") +
+            "</td>" +
+            '<td class="c-class muted">' +
+            CLASS_GROUP[a.cls] +
+            "</td>" +
+            '<td class="c-when muted">' +
+            esc(when) +
+            "</td>" +
+            '<td class="c-money right num ' +
+            (balance === null ? "ghost-cell" : signClass(balance)) +
+            '">' +
+            (balance === null ? "—" : money(balance)) +
+            "</td></tr>"
+          );
+        };
+
+        const body =
+          '<table class="grid"><thead><tr><th>Account</th><th class="c-class">Class</th><th class="c-when">Last reconciled</th><th class="c-money right">Balance</th></tr></thead><tbody>' +
+          ["cash", "credit", "tracking"]
+            .map(
+              (cls) =>
+                '<tr class="group"><td>' +
+                CLASS_GROUP[cls] +
+                '</td><td class="c-class"></td><td class="c-when"></td>' +
+                '<td class="c-money right num">' +
+                money(classTotal(cls)) +
+                "</td></tr>" +
+                ACCOUNTS.filter((a) => a.cls === cls)
+                  .map(rowFor)
+                  .join(""),
+            )
+            .join("") +
+          "</tbody></table>";
+
+        return {
+          head: {
+            title: "All accounts",
+            subtitle: "Cash and Credit take part in the plan. Tracking stays outside it.",
+            actions: '<button class="btn" type="button">New account</button>',
+          },
+          body,
+          foot:
+            '<div class="foot-stat"><span>In the plan</span><b class="num ' +
+            signClass(classTotal("cash") + classTotal("credit")) +
+            '">' +
+            money(classTotal("cash") + classTotal("credit")) +
+            "</b></div>" +
+            '<div class="foot-stat"><span>Tracking</span><b class="num ' +
+            signClass(classTotal("tracking")) +
+            '">' +
+            money(classTotal("tracking")) +
+            "</b></div>",
+        };
+      }
+
+      function planView() {
+        const body =
+          '<div class="hero"><div class="hero-main"><span class="label">Ready to Assign</span><span class="value ghost num">—</span></div>' +
+          '<div class="hero-main"><span class="label">Month</span><span class="value ghost" style="font-size:15px">Not started</span></div>' +
+          '<span class="pill" style="margin-left:auto">Soon</span></div>' +
+          '<table class="grid"><thead><tr><th>Category</th><th class="c-amt right">Assigned</th><th class="c-amt right">Activity</th><th class="c-bal right">Available</th></tr></thead><tbody>' +
+          PLAN_GROUPS.map(
+            (g) =>
+              '<tr class="group"><td>' +
+              esc(g.name) +
+              '</td><td class="c-amt"></td><td class="c-amt"></td><td class="c-bal"></td></tr>' +
+              g.categories
+                .map(
+                  (c) =>
+                    '<tr><td class="clip ghost-cell">' +
+                    esc(c) +
+                    "</td>" +
+                    '<td class="c-amt right ghost-cell">—</td><td class="c-amt right ghost-cell">—</td><td class="c-bal right ghost-cell">—</td></tr>',
+                )
+                .join(""),
+          ).join("") +
+          "</tbody></table>" +
+          '<div class="stack"><p class="note">This is the shape of the screen, not a plan. Category groups, Assigned, Activity, Available and Ready to Assign arrive with the envelope budget. No amount is shown because none exists yet.</p></div>';
+
+        return {
+          head: { title: "Plan", subtitle: "The envelope budget. Not built yet.", actions: "" },
+          body,
+          foot: "",
+        };
+      }
+
+      function reconcileView() {
+        const account = accountById(RECONCILE.accountId);
+        const t = totals(account.id);
+        const bank = state.bankAgrees ? t.cleared : t.cleared - RECONCILE.shortfall;
+        const difference = bank - t.cleared;
+        const covered = (ENTRIES[account.id] || []).filter((r) => r.state !== "uncleared");
+        const pending = (ENTRIES[account.id] || []).filter((r) => r.state === "uncleared");
+
+        const summary =
+          '<div class="card"><h2>Balance check</h2><div class="card-body">' +
+          '<dl class="kv"><dt>Cutoff date</dt><dd class="num">' +
+          longDate(RECONCILE.cutoff) +
+          "</dd></dl>" +
+          '<dl class="kv"><dt>Bank balance at the cutoff</dt><dd class="num">' +
+          money(bank) +
+          "</dd></dl>" +
+          '<dl class="kv"><dt>Cleared register balance</dt><dd class="num">' +
+          money(t.cleared) +
+          "</dd></dl>" +
+          '<div class="rule"></div>' +
+          '<dl class="kv big"><dt>Difference</dt><dd class="num ' +
+          (difference === 0 ? "pos" : "neg") +
+          '">' +
+          money(difference) +
+          "</dd></dl>" +
+          "</div></div>";
+
+        const verdict =
+          difference === 0
+            ? '<p class="note ok">The balances agree. Confirming records the check, the entries it covers and an audit record together.</p>'
+            : '<p class="note warn">A difference of ' +
+              money(difference) +
+              " remains. Nothing is written while a difference remains, and no balancing entry is ever added for you.</p>";
+
+        const proto =
+          '<div class="proto"><span class="studio-tag">Prototype control</span><span>Bank balance</span>' +
+          '<div class="seg"><button type="button" data-act="bank" data-agrees="false" aria-pressed="' +
+          !state.bankAgrees +
+          '">Differs</button>' +
+          '<button type="button" data-act="bank" data-agrees="true" aria-pressed="' +
+          state.bankAgrees +
+          '">Agrees</button></div></div>';
+
+        const coveredTable =
+          '<div class="card"><h2>Counted in the cleared balance · ' +
+          covered.length +
+          " entries</h2>" +
+          '<table class="grid"><tbody>' +
+          covered
+            .map(
+              (r) =>
+                '<tr><td class="c-date num muted">' +
+                shortDate(r.posted || r.date) +
+                '</td><td class="clip">' +
+                esc(r.payee) +
+                "</td>" +
+                '<td class="c-state">' +
+                stateChip(r.state) +
+                "</td>" +
+                '<td class="c-amt right num ' +
+                signClass(r.amount) +
+                '">' +
+                money(r.amount) +
+                "</td></tr>",
+            )
+            .join("") +
+          "</tbody></table></div>";
+
+        const pendingNote =
+          '<p class="note">' +
+          pending.length +
+          " uncleared entries are left out of this comparison. They count once the bank posts them.</p>";
+
+        return {
+          head: {
+            title: "Reconcile · " + account.name,
+            subtitle:
+              "Compare the bank's posted closing balance with the cleared register balance.",
+            actions:
+              '<button class="btn" type="button" data-act="nav" data-section="register" data-account="' +
+              account.id +
+              '">Cancel</button>' +
+              '<button class="btn primary" type="button"' +
+              (difference === 0 ? "" : " disabled") +
+              ">Confirm</button>",
+          },
+          body:
+            '<div class="stack">' +
+            summary +
+            verdict +
+            proto +
+            coveredTable +
+            pendingNote +
+            "</div>",
+          foot: "",
+        };
+      }
+
+      function reviewView() {
+        const items = REVIEWS.map((r) => {
+          const account = accountById(r.accountId);
+          return (
+            '<tr class="row" data-act="select" data-kind="review" data-id="' +
+            r.id +
+            '" aria-selected="' +
+            (state.sel.kind === "review" && state.sel.id === r.id) +
+            '">' +
+            '<td class="clip">' +
+            esc(account.name) +
+            "</td>" +
+            '<td class="c-date num muted">' +
+            shortDate(r.cutoff) +
+            "</td>" +
+            '<td class="clip muted">' +
+            esc(r.summary) +
+            "</td></tr>"
+          );
+        }).join("");
+
+        const body =
+          '<table class="grid"><thead><tr><th>Account</th><th class="c-date">Cutoff</th><th>Why it needs a look</th></tr></thead><tbody>' +
+          items +
+          "</tbody></table>" +
+          '<div class="stack"><div class="soon-block"><h3>Weekly review queue <span class="pill">Soon</span></h3>' +
+          "<p>Accepting categories in batches, splitting purchases and saved rules arrive later. Nothing here is counted or ready yet.</p></div></div>";
+
+        return {
+          head: {
+            title: "Review",
+            subtitle: "Balance checks that a later correction touched.",
+            actions: "",
+          },
+          body,
+          foot:
+            '<div class="foot-stat"><span>Waiting</span><b class="num">' +
+            REVIEWS.length +
+            "</b></div>",
+        };
+      }
+
+      function setupView() {
+        const rows = MAPPINGS.map(
+          (m) =>
+            '<tr class="row" data-act="select" data-kind="mapping" data-id="' +
+            m.id +
+            '" aria-selected="' +
+            (state.sel.kind === "mapping" && state.sel.id === m.id) +
+            '">' +
+            '<td class="clip">' +
+            esc(m.source) +
+            "</td>" +
+            '<td class="c-class muted">' +
+            CLASS_GROUP[m.cls] +
+            (m.closed ? '<br><span class="pill">Closed</span>' : "") +
+            "</td>" +
+            '<td class="c-when muted">' +
+            (m.openingDate ? longDate(m.openingDate) : "—") +
+            "</td>" +
+            '<td class="c-amt right num ' +
+            (m.opening === null ? "ghost-cell" : signClass(m.opening)) +
+            '">' +
+            (m.opening === null ? "—" : money(m.opening)) +
+            "</td>" +
+            '<td class="c-flag">' +
+            (m.missing
+              ? '<span class="chip" style="background:var(--warn-bg);color:var(--warn)">Needs a choice</span>'
+              : '<span class="chip">Ready</span>') +
+            "</td></tr>",
+        ).join("");
+
+        const pendingCount = MAPPINGS.filter((m) => m.missing).length;
+
+        const body =
+          '<table class="grid"><thead><tr><th>Account in the export</th><th class="c-class">Class</th><th class="c-when">Opening date</th><th class="c-amt right">Opening balance</th><th class="c-flag">Status</th></tr></thead><tbody>' +
+          rows +
+          "</tbody></table>" +
+          '<div class="stack">' +
+          '<p class="note">Review choices stay in a private file. The plan stays empty until the last confirmation, which writes the accounts, the history and the setup result together.</p>' +
+          '<div class="card"><h2>Plan file and backups</h2><div class="card-body">' +
+          '<dl class="kv"><dt>Open plan</dt><dd>Household plan</dd></dl>' +
+          '<dl class="kv"><dt>Where it lives</dt><dd>A private folder on this Mac</dd></dl>' +
+          '<dl class="kv"><dt>Opened</dt><dd>Today at 9:12 AM</dd></dl>' +
+          '<dl class="kv"><dt>Last backup</dt><dd>Yesterday at 10:04 PM</dd></dl>' +
+          '<div class="rule"></div>' +
+          '<div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" type="button">Back up now</button><button class="btn" type="button">Restore a copy</button></div>' +
+          '<p class="note">A restore always writes a new copy and never replaces the plan that is open.</p>' +
+          "</div></div></div>";
+
+        return {
+          head: {
+            title: "Setup",
+            subtitle: "Migration review, plan file and backups.",
+            actions:
+              '<button class="btn" type="button">Save and pause</button>' +
+              '<button class="btn primary" type="button"' +
+              (pendingCount ? " disabled" : "") +
+              ">Finish setup</button>",
+          },
+          body,
+          foot:
+            '<div class="foot-stat"><span>Accounts in the export</span><b class="num">' +
+            MAPPINGS.length +
+            "</b></div>" +
+            '<div class="foot-stat"><span>Still need a choice</span><b class="num ' +
+            (pendingCount ? "neg" : "pos") +
+            '">' +
+            pendingCount +
+            "</b></div>",
+        };
+      }
+
+      function currentView() {
+        const account = accountById(state.accountId);
+        switch (state.section) {
+          case "plan":
+            return planView();
+          case "accounts":
+            return accountsView();
+          case "tracking":
+            return trackingView(account);
+          case "reconcile":
+            return reconcileView();
+          case "review":
+            return reviewView();
+          case "setup":
+            return setupView();
+          default:
+            return registerView(account);
+        }
+      }
+
+      /* ---------------- inspector ---------------- */
+
+      function kv(label, value, cls) {
+        return (
+          '<dl class="kv"><dt>' +
+          esc(label) +
+          '</dt><dd class="' +
+          (cls || "") +
+          '">' +
+          value +
+          "</dd></dl>"
+        );
+      }
+
+      function inspectorForEntry(id) {
+        const account = accountById(state.accountId);
+        const row = withBalances(account.id).find((r) => r.id === id);
+        if (!row) return inspectorForAccount(account.id);
+        return {
+          title: row.payee,
+          subtitle: longDate(row.date) + " · " + account.name,
+          body:
+            '<div class="insp-group"><h3>Entry</h3>' +
+            kv("Amount", money(row.amount), "num " + signClass(row.amount)) +
+            kv("Balance after", money(row.balance), "num muted") +
+            kv("State", STATE_NAME[row.state]) +
+            kv(
+              "Bank posted",
+              row.posted ? longDate(row.posted) : "Not yet",
+              row.posted ? "num" : "muted",
+            ) +
+            (state.memoEdit === row.id
+              ? '<dl class="kv"><dt>Memo</dt><dd><input class="memo-input" id="memo-input" type="text" value="' +
+                esc(row.memo || "") +
+                '" aria-label="Memo"></dd></dl>' +
+                '<div class="insp-acts"><button class="btn wide primary" type="button" data-act="memo-save">Save memo</button></div>' +
+                '<p class="note">Prototype part. Return saves, Escape cancels.</p>'
+              : kv("Memo", row.memo ? esc(row.memo) : '<span class="muted">None</span>')) +
+            "</div>" +
+            (state.soon
+              ? '<div class="insp-group soon-note"><h3>' +
+                esc(state.soon.title) +
+                (state.soon.soon ? ' <span class="chip soon">Soon</span>' : "") +
+                '</h3><p class="note">' +
+                esc(state.soon.text) +
+                "</p></div>"
+              : "") +
+            '<div class="insp-group"><h3>Actions</h3><div class="insp-acts">' +
+            (row.state === "uncleared"
+              ? '<button class="btn wide" type="button" data-act="key" data-key="x">Mark as cleared <kbd>X</kbd></button>'
+              : '<button class="btn wide" type="button" data-act="key" data-key="x">Mark as uncleared <kbd>X</kbd></button>') +
+            '<button class="btn wide" type="button" data-act="key" data-key="m">Edit memo <kbd>M</kbd></button>' +
+            '<button class="btn wide" type="button" data-act="key" data-key="c">Set category <kbd>C</kbd></button>' +
+            '<button class="btn wide" type="button" data-act="key" data-key="a">Approve <kbd>A</kbd></button>' +
+            "</div></div>" +
+            (row.state === "reconciled"
+              ? '<p class="note warn">This entry is inside a recorded balance check. Changing its amount or date marks that check for review.</p>'
+              : ""),
+        };
+      }
+
+      function inspectorForAccount(id) {
+        const account = accountById(id);
+        const isTracking = account.cls === "tracking";
+        const t = isTracking ? null : totals(account.id);
+        const snap = isTracking ? latestSnapshot(account.id) : null;
+        return {
+          title: account.name,
+          subtitle: CLASS_NAME[account.cls],
+          body:
+            '<div class="insp-group"><h3>Balance</h3>' +
+            (isTracking
+              ? kv(
+                  "Last known",
+                  snap ? money(snap.balance) : "No balance recorded",
+                  snap ? "num " + signClass(snap.balance) : "muted",
+                ) + kv("Effective date", snap ? longDate(snap.date) : "—", "num")
+              : kv("Working", money(t.working), "num " + signClass(t.working)) +
+                kv("Cleared", money(t.cleared), "num " + signClass(t.cleared)) +
+                kv("Uncleared", money(t.uncleared), "num " + signClass(t.uncleared)) +
+                kv("Opening", money(account.opening), "num") +
+                kv("Opening date", longDate(account.openingDate), "num")) +
+            "</div>" +
+            (isTracking
+              ? ""
+              : '<div class="insp-group"><h3>Last balance check</h3>' +
+                kv(
+                  "Cutoff",
+                  account.reconciledThrough
+                    ? longDate(account.reconciledThrough)
+                    : "Never reconciled",
+                  account.reconciledThrough ? "num" : "muted",
+                ) +
+                "</div>") +
+            '<div class="insp-group"><h3>Actions</h3><div class="insp-acts">' +
+            (isTracking
+              ? '<button class="btn wide" type="button" data-act="nav" data-section="tracking" data-account="' +
+                account.id +
+                '">Open balances</button>' +
+                '<button class="btn wide primary" type="button">Record a balance</button>'
+              : '<button class="btn wide" type="button" data-act="nav" data-section="register" data-account="' +
+                account.id +
+                '">Open register</button>' +
+                '<button class="btn wide primary" type="button" data-act="nav" data-section="reconcile" data-account="' +
+                account.id +
+                '">Reconcile</button>') +
+            '<button class="btn wide" type="button">Rename</button>' +
+            "</div></div>" +
+            (account.needsReview
+              ? '<p class="note warn">One balance check on this account is waiting for a second look.</p>'
+              : ""),
+        };
+      }
+
+      function inspectorForSnapshot(id) {
+        const list = SNAPSHOTS[state.accountId] || [];
+        const snap = list.find((s) => s.id === id);
+        if (!snap) return inspectorForAccount(state.accountId);
+        const account = accountById(state.accountId);
+        return {
+          title: longDate(snap.date),
+          subtitle: "Balance observation · " + account.name,
+          body:
+            '<div class="insp-group"><h3>Observation</h3>' +
+            kv("Balance", money(snap.balance), "num " + signClass(snap.balance)) +
+            kv("Effective date", longDate(snap.date), "num") +
+            kv("Source", "Entered by hand") +
+            "</div>" +
+            '<div class="insp-group"><h3>Actions</h3><div class="insp-acts">' +
+            '<button class="btn wide" type="button">Correct this balance</button></div></div>' +
+            '<p class="note">A correction keeps the same effective date. A second balance on the same date is refused.</p>',
+        };
+      }
+
+      function inspectorForMapping(id) {
+        const m = MAPPINGS.find((x) => x.id === id);
+        if (!m) return null;
+        return {
+          title: m.source,
+          subtitle: "Account in the export",
+          body:
+            '<div class="insp-group"><h3>Choices</h3>' +
+            kv("Class", CLASS_GROUP[m.cls]) +
+            kv("Closed", m.closed ? "Yes" : "No") +
+            kv(
+              "Opening balance",
+              m.opening === null
+                ? '<span class="muted">Not in the export</span>'
+                : money(m.opening),
+              m.opening === null ? "" : "num " + signClass(m.opening),
+            ) +
+            kv(
+              "Opening date",
+              m.openingDate ? longDate(m.openingDate) : '<span class="muted">None</span>',
+              m.openingDate ? "num" : "",
+            ) +
+            "</div>" +
+            (m.missing
+              ? '<p class="note warn">' +
+                esc(m.missing) +
+                " Choose a value or leave this account out before setup can finish.</p>"
+              : '<p class="note ok">Nothing is missing for this account.</p>') +
+            '<div class="insp-group"><h3>Actions</h3><div class="insp-acts">' +
+            '<button class="btn wide" type="button">Change class</button>' +
+            '<button class="btn wide" type="button">Set opening balance</button>' +
+            '<button class="btn wide" type="button">Leave out of the plan</button>' +
+            "</div></div>",
+        };
+      }
+
+      function inspectorForReview(id) {
+        const r = REVIEWS.find((x) => x.id === id);
+        if (!r) return null;
+        const account = accountById(r.accountId);
+        return {
+          title: account.name,
+          subtitle: "Balance check of " + longDate(r.cutoff),
+          body:
+            '<div class="insp-group"><h3>Why</h3><p class="note warn">' +
+            esc(r.reason) +
+            '</p><p class="note">' +
+            esc(r.detail) +
+            "</p></div>" +
+            '<div class="insp-group"><h3>Actions</h3><div class="insp-acts">' +
+            '<button class="btn wide" type="button" data-act="nav" data-section="register" data-account="' +
+            account.id +
+            '">Open the register</button>' +
+            '<button class="btn wide primary" type="button" data-act="nav" data-section="reconcile" data-account="' +
+            account.id +
+            '">Record a new check</button>' +
+            '<button class="btn wide" type="button">Mark as looked at</button>' +
+            "</div></div>",
+        };
+      }
+
+      function inspectorForReconcile() {
+        const account = accountById(RECONCILE.accountId);
+        const t = totals(account.id);
+        const bank = state.bankAgrees ? t.cleared : t.cleared - RECONCILE.shortfall;
+        return {
+          title: account.name,
+          subtitle: "Balance check in progress",
+          body:
+            '<div class="insp-group"><h3>At the cutoff</h3>' +
+            kv("Cutoff", longDate(RECONCILE.cutoff), "num") +
+            kv("Bank balance", money(bank), "num") +
+            kv("Cleared register", money(t.cleared), "num") +
+            kv(
+              "Difference",
+              money(bank - t.cleared),
+              "num " + (bank === t.cleared ? "pos" : "neg"),
+            ) +
+            "</div>" +
+            '<p class="note">Uncleared entries stay out of this comparison. Credit debt is negative.</p>' +
+            '<div class="insp-group"><h3>Actions</h3><div class="insp-acts">' +
+            '<button class="btn wide" type="button" data-act="nav" data-section="register" data-account="' +
+            account.id +
+            '">Back to the register</button>' +
+            "</div></div>",
+        };
+      }
+
+      function inspectorForPlan() {
+        return {
+          title: "Plan",
+          subtitle: "Not built yet",
+          body:
+            '<p class="note">The plan holds category groups, what you assigned this month, what you spent, and what is left. Ready to Assign sits at the top.</p>' +
+            '<p class="note">Until it is built, this screen shows its shape and no amounts. Accounts, registers and balance checks all work today.</p>',
+        };
+      }
+
+      function currentInspector() {
+        switch (state.sel.kind) {
+          case "entry":
+            return inspectorForEntry(state.sel.id);
+          case "account":
+            return inspectorForAccount(state.sel.id);
+          case "snapshot":
+            return inspectorForSnapshot(state.sel.id);
+          case "mapping":
+            return inspectorForMapping(state.sel.id);
+          case "review":
+            return inspectorForReview(state.sel.id);
+          case "reconcile":
+            return inspectorForReconcile();
+          case "plan":
+            return inspectorForPlan();
+          default:
+            return null;
+        }
+      }
+
+      /* ---------------- render ---------------- */
+
+      function render() {
+        const view = currentView();
+        const win = document.getElementById("window");
+
+        win.classList.toggle("no-sidebar", !state.sidebar);
+        win.classList.toggle("no-inspector", !state.inspector);
+        document.getElementById("btn-sidebar").setAttribute("aria-pressed", String(state.sidebar));
+        document
+          .getElementById("btn-inspector")
+          .setAttribute("aria-pressed", String(state.inspector));
+
+        const account = accountById(state.accountId);
+        document.getElementById("win-title").textContent =
+          "INAB — " +
+          (state.section === "register" || state.section === "tracking"
+            ? account.name
+            : view.head.title);
+
+        renderSidebar();
+
+        document.getElementById("pane-head").innerHTML =
+          '<div class="head-main"><h1>' +
+          esc(view.head.title) +
+          "</h1><p>" +
+          esc(view.head.subtitle) +
+          "</p></div>" +
+          (view.head.actions ? '<div class="head-acts">' + view.head.actions + "</div>" : "");
+        document.getElementById("pane-body").innerHTML = view.body;
+
+        const foot = document.getElementById("pane-foot");
+        foot.innerHTML = view.foot || "";
+        foot.hidden = !view.foot;
+
+        const insp = currentInspector();
+        document.getElementById("inspector").innerHTML = insp
+          ? '<div class="insp-head"><div class="head-main"><h2>' +
+            esc(insp.title) +
+            "</h2><p>" +
+            esc(insp.subtitle) +
+            "</p></div>" +
+            '<button class="icon-btn" type="button" data-act="inspector" aria-label="Hide the inspector">' +
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg></button></div>' +
+            '<div class="insp-body">' +
+            insp.body +
+            "</div>"
+          : '<p class="empty">Select a row to see it here.</p>';
+
+        document.querySelectorAll("#seg-inspector button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.variant.startsWith(inspectorMode())));
+        });
+        document.querySelectorAll("#seg-accounts button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.variant.endsWith(accountsMode())));
+        });
+        document.querySelectorAll("#seg-appearance button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.mode === state.appearance));
+        });
+        document.getElementById("studio-key").textContent = "?variant=" + state.variant;
+
+        const field = document.getElementById("memo-input");
+        if (field) {
+          field.focus();
+          field.select();
+          field.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") saveMemo(field.value);
+            if (event.key === "Escape") {
+              state.memoEdit = null;
+              render();
+            }
+          });
+        }
+      }
+
+      function setVariant(next) {
+        if (!LAYOUTS.includes(next)) return;
+        state.variant = next;
+        state.sel = defaultSelection(state.section, state.accountId);
+        state.inspector = inspectorMode() === "pinned" ? true : state.sel.kind !== "none";
+        try {
+          const url = new URL(location.href);
+          url.searchParams.set("variant", next);
+          history.replaceState(null, "", url);
+        } catch (error) {
+          void error;
+        }
+        render();
+      }
+
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-act]");
+        if (!target) return;
+        const act = target.dataset.act;
+
+        if (act === "variant") {
+          const clicked = target.dataset.variant;
+          const insideInspectorSeg = target.closest("#seg-inspector");
+          const next = insideInspectorSeg
+            ? (clicked.startsWith("pinned") ? "pinned" : "onselect") + "-" + accountsMode()
+            : inspectorMode() + "-" + (clicked.endsWith("flat") ? "flat" : "grouped");
+          setVariant(next);
+          return;
+        }
+        if (act === "appearance") {
+          state.appearance = target.dataset.mode;
+          if (state.appearance === "auto")
+            document.documentElement.removeAttribute("data-appearance");
+          else document.documentElement.setAttribute("data-appearance", state.appearance);
+          render();
+          return;
+        }
+        if (act === "sidebar") {
+          state.sidebar = !state.sidebar;
+          render();
+          return;
+        }
+        if (act === "inspector") {
+          state.inspector = !state.inspector;
+          state.inspectorDismissed = !state.inspector;
+          render();
+          return;
+        }
+        if (act === "bank") {
+          state.bankAgrees = target.dataset.agrees === "true";
+          render();
+          return;
+        }
+        if (act === "nav") {
+          goto(target.dataset.section, target.dataset.account);
+          return;
+        }
+        if (act === "select") {
+          select(target.dataset.kind, target.dataset.id);
+          return;
+        }
+        if (act === "key") {
+          const action = KEY_ACTIONS[target.dataset.key];
+          if (action) action();
+          return;
+        }
+        if (act === "memo-save") {
+          const field = document.getElementById("memo-input");
+          saveMemo(field ? field.value : "");
+          return;
+        }
+      });
+
+      document.addEventListener("dblclick", (event) => {
+        const row = event.target.closest('tr[data-kind="account"]');
+        if (!row) return;
+        const account = accountById(row.dataset.id);
+        goto(account.cls === "tracking" ? "tracking" : "register", account.id);
+      });
+
+      (function start() {
+        const requested = new URLSearchParams(location.search).get("variant");
+        state.variant = LAYOUTS.includes(requested) ? requested : LAYOUTS[0];
+        state.sel = defaultSelection(state.section, state.accountId);
+        state.inspector = inspectorMode() === "pinned" ? true : state.sel.kind !== "none";
+        render();
+      })();
+    </script>
+  </body>
+</html>

@@ -2,6 +2,7 @@ export const CHECKS = [
   "check:documents",
   "check:tracked",
   "check:boundaries",
+  "check:studio",
   "check:format",
   "lint",
   "typecheck",

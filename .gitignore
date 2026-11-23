@@ -24,3 +24,6 @@ playwright-report/
 .eslintcache
 *.tsbuildinfo
 .DS_Store
+
+# Generated Studio home page
+src/ui/studio/index.html

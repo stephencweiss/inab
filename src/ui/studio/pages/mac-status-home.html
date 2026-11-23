@@ -1,0 +1,2437 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>INAB status home</title>
+    <meta name="layouts" content="cards,queue,banner" />
+    <meta
+      name="description"
+      content="A mockup of INAB on a Mac that opens on the things that need the household."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ececf0;
+        --chrome: #e6e6ea;
+        --chrome-line: #d2d2d9;
+        --surface: #ffffff;
+        --surface-2: #f6f6f9;
+        --surface-3: #eeeef2;
+        --border: #dcdce2;
+        --border-strong: #c6c6cf;
+        --text: #1b1b1f;
+        --text-2: #55555e;
+        --text-3: #85858f;
+        --accent: #2f6fe4;
+        --accent-soft: #e6efff;
+        --on-accent: #ffffff;
+        --attention: #935600;
+        --attention-soft: #fdf2e1;
+        --attention-line: #dca040;
+        --review: #5243c0;
+        --review-soft: #eeebfc;
+        --review-line: #988bee;
+        --ageing: #4c6071;
+        --ageing-soft: #edf1f5;
+        --ageing-line: #9db0bf;
+        --info: #57575f;
+        --info-soft: #f0f0f4;
+        --info-line: #c2c2cb;
+        --soon: #76767f;
+        --soon-soft: #f1f1f4;
+        --negative: #a4382b;
+        --positive: #1d6b45;
+        --sidebar: rgba(233, 233, 239, 0.78);
+        --shadow: 0 1px 1px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.07);
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-appearance="light"]) {
+          --bg: #1b1b1d;
+          --chrome: #2b2b2e;
+          --chrome-line: #3a3a3e;
+          --surface: #242427;
+          --surface-2: #2b2b2f;
+          --surface-3: #313136;
+          --border: #3a3a3f;
+          --border-strong: #4b4b52;
+          --text: #f2f2f5;
+          --text-2: #b5b5bd;
+          --text-3: #87878f;
+          --accent: #5f9dff;
+          --accent-soft: #1e2c44;
+          --on-accent: #0f1726;
+          --attention: #f0b45e;
+          --attention-soft: #332814;
+          --attention-line: #8a6526;
+          --review: #b7aaff;
+          --review-soft: #2a2545;
+          --review-line: #6f63b8;
+          --ageing: #a9c0d2;
+          --ageing-soft: #25303a;
+          --ageing-line: #5b7183;
+          --info: #b2b2ba;
+          --info-soft: #2d2d32;
+          --info-line: #51515a;
+          --soon: #92929b;
+          --soon-soft: #2a2a2e;
+          --negative: #f08d7e;
+          --positive: #7fd3a6;
+          --sidebar: rgba(40, 40, 44, 0.78);
+          --shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.35);
+        }
+      }
+      :root[data-appearance="dark"] {
+        --bg: #1b1b1d;
+        --chrome: #2b2b2e;
+        --chrome-line: #3a3a3e;
+        --surface: #242427;
+        --surface-2: #2b2b2f;
+        --surface-3: #313136;
+        --border: #3a3a3f;
+        --border-strong: #4b4b52;
+        --text: #f2f2f5;
+        --text-2: #b5b5bd;
+        --text-3: #87878f;
+        --accent: #5f9dff;
+        --accent-soft: #1e2c44;
+        --on-accent: #0f1726;
+        --attention: #f0b45e;
+        --attention-soft: #332814;
+        --attention-line: #8a6526;
+        --review: #b7aaff;
+        --review-soft: #2a2545;
+        --review-line: #6f63b8;
+        --ageing: #a9c0d2;
+        --ageing-soft: #25303a;
+        --ageing-line: #5b7183;
+        --info: #b2b2ba;
+        --info-soft: #2d2d32;
+        --info-line: #51515a;
+        --soon: #92929b;
+        --soon-soft: #2a2a2e;
+        --negative: #f08d7e;
+        --positive: #7fd3a6;
+        --sidebar: rgba(40, 40, 44, 0.78);
+        --shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.35);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial,
+          sans-serif;
+        font-size: 13px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      p,
+      ul,
+      ol {
+        margin: 0;
+      }
+      ul,
+      ol {
+        padding: 0;
+        list-style: none;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      /* Window shell */
+      #app {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .win {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .titlebar {
+        flex: none;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        background: var(--chrome);
+        border-bottom: 1px solid var(--chrome-line);
+        backdrop-filter: saturate(180%) blur(20px);
+      }
+      .lights {
+        display: flex;
+        gap: 8px;
+        flex: none;
+      }
+      .light {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--border-strong);
+      }
+      .light.red {
+        background: #f0675a;
+      }
+      .light.amber {
+        background: #f5bf4f;
+      }
+      .light.green {
+        background: #61c454;
+      }
+      .title-mid {
+        flex: 1;
+        text-align: center;
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: 0.01em;
+      }
+      .title-mid .quiet {
+        color: var(--text-3);
+        font-weight: 400;
+      }
+      .title-right,
+      .title-left-extra {
+        flex: none;
+        display: flex;
+        gap: 6px;
+        min-width: 92px;
+      }
+      .title-right {
+        justify-content: flex-end;
+      }
+
+      /* Toolbar */
+      .toolbar {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        background: var(--chrome);
+        border-bottom: 1px solid var(--chrome-line);
+      }
+      .seg {
+        display: flex;
+        background: var(--surface-3);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+      }
+      .seg-item {
+        border: 0;
+        background: transparent;
+        border-radius: 6px;
+        padding: 4px 10px;
+        color: var(--text-2);
+        cursor: pointer;
+        white-space: nowrap;
+        font-size: 12.5px;
+      }
+      .seg-item:hover {
+        color: var(--text);
+      }
+      .seg-item.is-on {
+        background: var(--surface);
+        color: var(--text);
+        font-weight: 600;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+      }
+      .seg-item.is-soon {
+        color: var(--text-3);
+      }
+      .toolbar-spacer {
+        flex: 1;
+      }
+      .toolbar-note {
+        color: var(--text-3);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      /* Body area */
+      .body-area {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+      }
+      .sidebar {
+        flex: none;
+        width: 196px;
+        padding: 10px 8px;
+        background: var(--sidebar);
+        border-right: 1px solid var(--chrome-line);
+        backdrop-filter: saturate(180%) blur(20px);
+        overflow: auto;
+      }
+      .side-group {
+        margin-bottom: 14px;
+      }
+      .side-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-3);
+        padding: 0 8px 4px;
+      }
+      .side-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        padding: 5px 8px;
+        border-radius: 6px;
+        color: var(--text-2);
+        cursor: pointer;
+      }
+      .side-item:hover {
+        background: rgba(127, 127, 140, 0.14);
+        color: var(--text);
+      }
+      .side-item.is-on {
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+      }
+      .side-item.is-soon {
+        color: var(--text-3);
+      }
+      .side-count {
+        font-size: 11px;
+        opacity: 0.85;
+        font-variant-numeric: tabular-nums;
+      }
+      .content {
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+      }
+      .pad {
+        padding: 18px 20px 28px;
+        max-width: 980px;
+      }
+
+      /* Screen heading */
+      .screen-head {
+        margin-bottom: 14px;
+      }
+      .screen-head h1 {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .screen-head p {
+        color: var(--text-2);
+        margin-top: 3px;
+        max-width: 70ch;
+      }
+      .back-link {
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        cursor: pointer;
+        padding: 0 0 6px;
+      }
+
+      /* Status cards */
+      .card-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(322px, 1fr));
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--info-line);
+        border-radius: var(--radius);
+        padding: 13px 15px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .card h3 {
+        font-size: 14px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+      .card p {
+        color: var(--text-2);
+      }
+      .card .note {
+        color: var(--text-3);
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: space-between;
+      }
+      .card-foot {
+        margin-top: auto;
+        padding-top: 4px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .tone-attention {
+        border-left-color: var(--attention-line);
+      }
+      .tone-review {
+        border-left-color: var(--review-line);
+      }
+      .tone-ageing {
+        border-left-color: var(--ageing-line);
+      }
+      .tone-info {
+        border-left-color: var(--info-line);
+      }
+      .tone-soon {
+        border-left-color: var(--border);
+        background: var(--soon-soft);
+        box-shadow: none;
+      }
+      .tone-soon h3,
+      .tone-soon p {
+        color: var(--soon);
+      }
+
+      /* Chips */
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        background: var(--info-soft);
+        color: var(--info);
+        border: 1px solid transparent;
+      }
+      .chip-attention {
+        background: var(--attention-soft);
+        color: var(--attention);
+      }
+      .chip-review {
+        background: var(--review-soft);
+        color: var(--review);
+      }
+      .chip-ageing {
+        background: var(--ageing-soft);
+        color: var(--ageing);
+      }
+      .chip-info {
+        background: var(--info-soft);
+        color: var(--info);
+      }
+      .chip-soon {
+        background: transparent;
+        color: var(--soon);
+        border-color: var(--border-strong);
+      }
+      .chip-ok {
+        background: transparent;
+        color: var(--positive);
+        border-color: var(--positive);
+      }
+      .chip-plain {
+        background: var(--surface-3);
+        color: var(--text-2);
+      }
+      .chip-proto {
+        background: transparent;
+        color: var(--text-3);
+        border-color: var(--border-strong);
+        font-weight: 500;
+      }
+      .when {
+        font-size: 11.5px;
+        color: var(--text-3);
+        white-space: nowrap;
+      }
+
+      /* Buttons */
+      .btn {
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        border-radius: 7px;
+        padding: 5px 11px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+      }
+      .btn:hover {
+        background: var(--surface-2);
+      }
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+      }
+      .btn-primary:hover {
+        filter: brightness(1.06);
+      }
+      .btn-quiet {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+        color: var(--accent);
+        padding: 5px 4px;
+      }
+      .btn-quiet:hover {
+        background: transparent;
+        text-decoration: underline;
+      }
+      .btn-small {
+        padding: 3px 8px;
+        font-size: 12px;
+      }
+
+      /* Prioritised queue */
+      .queue {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .qrow {
+        display: flex;
+        gap: 13px;
+        align-items: flex-start;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--info-line);
+        border-radius: var(--radius);
+        padding: 13px 15px;
+        box-shadow: var(--shadow);
+      }
+      .qrank {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--surface-3);
+        color: var(--text-2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+      }
+      .qbody {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .qbody h3 {
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .qbody p {
+        color: var(--text-2);
+      }
+      .qbody .note {
+        color: var(--text-3);
+      }
+      .qact {
+        flex: none;
+        display: flex;
+        align-items: center;
+        padding-top: 2px;
+      }
+
+      /* Banner strip */
+      .strip {
+        flex: none;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+      }
+      .strip-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 14px;
+      }
+      .strip-head .line {
+        flex: 1;
+        min-width: 0;
+        color: var(--text-2);
+      }
+      .strip-head strong {
+        color: var(--text);
+        font-weight: 650;
+      }
+      .strip-list {
+        border-top: 1px solid var(--border);
+      }
+      .strip-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .strip-row:last-child {
+        border-bottom: 0;
+      }
+      .dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--info-line);
+      }
+      .dot.tone-attention {
+        background: var(--attention-line);
+      }
+      .dot.tone-review {
+        background: var(--review-line);
+      }
+      .dot.tone-ageing {
+        background: var(--ageing-line);
+      }
+      .dot.tone-soon {
+        background: var(--border-strong);
+      }
+      .strip-title {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .strip-fact {
+        flex: 1;
+        min-width: 0;
+        color: var(--text-2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Panels and tables */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 14px;
+        overflow: hidden;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .panel-head h2 {
+        font-size: 13.5px;
+        font-weight: 650;
+        flex: 1;
+        min-width: 0;
+      }
+      .panel-body {
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .panel-body p {
+        color: var(--text-2);
+        max-width: 74ch;
+      }
+      .panel-foot {
+        padding: 10px 14px;
+        border-top: 1px solid var(--border);
+        background: var(--surface-2);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .panel.is-focus {
+        border-color: var(--review-line);
+        box-shadow:
+          0 0 0 3px var(--review-soft),
+          var(--shadow);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 14px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-3);
+        font-weight: 600;
+        background: var(--surface-2);
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr.is-opening td {
+        color: var(--text-2);
+        font-style: normal;
+        background: var(--surface-2);
+      }
+      .t-accounts td:nth-child(1) {
+        width: 27%;
+      }
+      .t-accounts td:nth-child(2) {
+        width: 45%;
+      }
+      .t-accounts td:nth-child(4) {
+        width: 96px;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .neg {
+        color: var(--negative);
+      }
+      .pos {
+        color: var(--positive);
+      }
+      .sub {
+        color: var(--text-3);
+        font-size: 12px;
+      }
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      td.truncate {
+        white-space: normal;
+        overflow: visible;
+      }
+      .row-wide {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: baseline;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .row-wide:last-child {
+        border-bottom: 0;
+      }
+      .row-wide .label {
+        color: var(--text-2);
+      }
+      .row-wide .value {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+      .row-wide.is-result .value {
+        font-size: 15px;
+      }
+      .totals {
+        display: flex;
+        gap: 22px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+      .total {
+        text-align: right;
+      }
+      .total .label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-3);
+      }
+      .total .value {
+        font-size: 14px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .callout {
+        border-radius: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+      }
+      .callout.attention {
+        background: var(--attention-soft);
+        border-color: var(--attention-line);
+      }
+      .callout.review {
+        background: var(--review-soft);
+        border-color: var(--review-line);
+      }
+      .callout h4 {
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 3px;
+      }
+      .callout p {
+        color: var(--text-2);
+        max-width: 74ch;
+      }
+
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .field .label {
+        width: 170px;
+        flex: none;
+        color: var(--text-2);
+      }
+      .fake-input {
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        padding: 4px 9px;
+        background: var(--surface-3);
+        font-variant-numeric: tabular-nums;
+        min-width: 130px;
+      }
+      .empty {
+        padding: 26px 14px;
+        text-align: center;
+        color: var(--text-2);
+      }
+      .empty h3 {
+        font-size: 14px;
+        margin-bottom: 4px;
+        color: var(--text);
+      }
+
+      .soon-wrap {
+        opacity: 0.72;
+      }
+      .soon-wrap .num,
+      .soon-wrap td,
+      .soon-wrap th {
+        color: var(--soon);
+      }
+
+      /* Studio bar */
+      .studio {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 6px 12px;
+        background: var(--surface-3);
+        border-top: 1px solid var(--border-strong);
+        font-size: 11.5px;
+        color: var(--text-2);
+      }
+      .studio .group {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .studio .group-label {
+        color: var(--text-3);
+      }
+      .studio .btn {
+        padding: 3px 9px;
+        font-size: 12px;
+      }
+      .studio .btn.is-on {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+      }
+      .studio .spacer {
+        flex: 1;
+      }
+
+      @media (max-width: 820px) {
+        .qrow {
+          flex-wrap: wrap;
+        }
+        .qact {
+          width: 100%;
+          padding-left: 37px;
+        }
+        .sidebar {
+          width: 168px;
+        }
+        .field .label {
+          width: 140px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      /* Studio mockup. Static page, invented household, no data layer and nothing saved. */
+      window.STUDIO_LAYOUTS = ["cards", "queue", "banner"];
+
+      var LAYOUTS = [
+        {
+          key: "cards",
+          title: "Status board",
+          note: "A grid of cards, with every screen on a toolbar that never leaves.",
+        },
+        {
+          key: "queue",
+          title: "Attention queue",
+          note: "One ranked list, highest first. The screen list stays hidden until you leave home.",
+        },
+        {
+          key: "banner",
+          title: "Quiet strip",
+          note: "The status shrinks to a strip above your accounts, so home is the account list.",
+        },
+      ];
+
+      var STATES = [
+        { key: "inuse", title: "Household in use" },
+        { key: "setup", title: "First run, setup open" },
+      ];
+
+      var TODAY = "November 22, 2026";
+
+      var ACCOUNTS = [
+        {
+          id: "everyday",
+          name: "Everyday Checking",
+          cls: "Cash",
+          status: "Reconciled on November 11",
+          flag: "Needs review",
+          register: true,
+        },
+        {
+          id: "rainy",
+          name: "Rainy Day Savings",
+          cls: "Cash",
+          status: "Reconciled on November 2",
+          register: true,
+        },
+        {
+          id: "blue",
+          name: "Blue Card",
+          cls: "Credit",
+          status: "Reconciled on October 21",
+          register: true,
+        },
+        {
+          id: "market",
+          name: "Market Card",
+          cls: "Credit",
+          status: "Not reconciled yet",
+          register: true,
+        },
+        {
+          id: "brokerage",
+          name: "Brokerage",
+          cls: "Tracking",
+          status: "Last known balance on September 30",
+          register: false,
+        },
+        {
+          id: "carloan",
+          name: "Car loan",
+          cls: "Tracking",
+          status: "Last known balance on October 31",
+          register: false,
+        },
+      ];
+
+      var ENTRIES = {
+        everyday: [
+          {
+            date: "Nov 18",
+            payee: "Harbor Market",
+            memo: "Weekly shop",
+            amount: -5735,
+            state: "Cleared",
+          },
+          {
+            date: "Nov 17",
+            payee: "Lantern Property",
+            memo: "Rent",
+            amount: -145000,
+            state: "Cleared",
+          },
+          { date: "Nov 16", payee: "Cobalt Labs", memo: "Pay", amount: 231000, state: "Cleared" },
+          {
+            date: "Nov 15",
+            payee: "Fern Street Coffee",
+            memo: "",
+            amount: -785,
+            state: "Uncleared",
+          },
+          {
+            date: "Nov 14",
+            payee: "Greenway Utilities",
+            memo: "Water and power",
+            amount: -13244,
+            state: "Cleared",
+          },
+          {
+            date: "Nov 12",
+            payee: "Dandelion Pharmacy",
+            memo: "",
+            amount: -3810,
+            state: "Cleared",
+          },
+          {
+            date: "Nov 10",
+            payee: "Tide Pool Swim School",
+            memo: "Winter term",
+            amount: -9600,
+            state: "Uncleared",
+          },
+          {
+            date: "Nov 8",
+            payee: "Paper Lantern Books",
+            memo: "",
+            amount: -2499,
+            state: "Reconciled",
+          },
+          {
+            date: "Nov 5",
+            payee: "Rowan Grocery",
+            memo: "Posting date corrected on November 20",
+            amount: -18832,
+            state: "Reconciled",
+          },
+          { date: "Nov 3", payee: "Cobalt Labs", memo: "Pay", amount: 231000, state: "Reconciled" },
+          {
+            date: "Nov 1",
+            payee: "Lantern Property",
+            memo: "Rent",
+            amount: -145000,
+            state: "Reconciled",
+          },
+          {
+            date: "Oct 1",
+            payee: "Opening balance",
+            memo: "The bank's closing balance that day",
+            amount: 280000,
+            state: "Reconciled",
+            opening: true,
+          },
+        ],
+        rainy: [
+          {
+            date: "Nov 14",
+            payee: "Rainy Day Savings",
+            memo: "Interest",
+            amount: 4000,
+            state: "Cleared",
+          },
+          {
+            date: "Nov 2",
+            payee: "Cobalt Labs",
+            memo: "Monthly saving",
+            amount: 30000,
+            state: "Reconciled",
+          },
+          {
+            date: "Oct 1",
+            payee: "Opening balance",
+            memo: "The bank's closing balance that day",
+            amount: 900000,
+            state: "Reconciled",
+            opening: true,
+          },
+        ],
+        blue: [
+          {
+            date: "Nov 19",
+            payee: "Nightshade Diner",
+            memo: "",
+            amount: -4260,
+            state: "Uncleared",
+          },
+          {
+            date: "Nov 18",
+            payee: "Cedar Hardware",
+            memo: "Shelf brackets",
+            amount: -6104,
+            state: "Uncleared",
+          },
+          {
+            date: "Nov 16",
+            payee: "Juniper Pet Supply",
+            memo: "",
+            amount: -7495,
+            state: "Uncleared",
+          },
+          { date: "Nov 15", payee: "Ferry Fuel", memo: "", amount: -3000, state: "Uncleared" },
+          { date: "Nov 9", payee: "Harbor Market", memo: "", amount: -2740, state: "Cleared" },
+          { date: "Nov 2", payee: "Clementine Florist", memo: "", amount: -7641, state: "Cleared" },
+          {
+            date: "Oct 1",
+            payee: "Opening balance",
+            memo: "Money owed that day",
+            amount: -30000,
+            state: "Reconciled",
+            opening: true,
+          },
+        ],
+        market: [
+          {
+            date: "Oct 1",
+            payee: "Opening balance",
+            memo: "Money owed that day",
+            amount: -8815,
+            state: "Cleared",
+            opening: true,
+          },
+        ],
+      };
+
+      var CHECKS = [
+        {
+          date: "November 11, 2026",
+          account: "Everyday Checking",
+          balance: 344669,
+          status: "Needs review",
+        },
+        {
+          date: "November 4, 2026",
+          account: "Everyday Checking",
+          balance: 366000,
+          status: "Needs review",
+        },
+        {
+          date: "November 2, 2026",
+          account: "Rainy Day Savings",
+          balance: 930000,
+          status: "Valid",
+        },
+        {
+          date: "October 28, 2026",
+          account: "Everyday Checking",
+          balance: 280000,
+          status: "Valid",
+        },
+        { date: "October 21, 2026", account: "Blue Card", balance: -30000, status: "Valid" },
+      ];
+
+      var SNAPSHOTS = {
+        brokerage: [
+          { date: "September 30, 2026", amount: 3142000 },
+          { date: "August 31, 2026", amount: 3018000 },
+          { date: "July 31, 2026", amount: 2964000 },
+        ],
+        carloan: [
+          { date: "October 31, 2026", amount: -790000 },
+          { date: "September 30, 2026", amount: -812000 },
+        ],
+      };
+
+      var RECONCILE = {
+        account: "Everyday Checking",
+        cutoff: "November 18, 2026",
+        bank: 403662,
+      };
+
+      var MIGRATION = [
+        {
+          source: "Everyday Checking",
+          cls: "Cash",
+          closed: false,
+          opening: 280000,
+          openingDate: "October 1, 2026",
+          done: true,
+        },
+        {
+          source: "Rainy Day Savings",
+          cls: "Cash",
+          closed: false,
+          opening: 900000,
+          openingDate: "October 1, 2026",
+          done: true,
+        },
+        {
+          source: "Blue Card",
+          cls: "Credit",
+          closed: false,
+          opening: -30000,
+          openingDate: "October 1, 2026",
+          done: true,
+        },
+        {
+          source: "Market Card",
+          cls: "Credit",
+          closed: false,
+          opening: -8815,
+          openingDate: "October 1, 2026",
+          done: true,
+        },
+        {
+          source: "Brokerage",
+          cls: "Tracking",
+          closed: false,
+          opening: null,
+          openingDate: "",
+          done: false,
+          gap: "The export has no balance. Record one after setup.",
+        },
+        {
+          source: "Car loan",
+          cls: "Tracking",
+          closed: false,
+          opening: null,
+          openingDate: "",
+          done: false,
+          gap: "The export has no balance. Record one after setup.",
+        },
+        {
+          source: "Old Student Account",
+          cls: "Cash",
+          closed: true,
+          opening: 0,
+          openingDate: "October 1, 2026",
+          done: false,
+        },
+        {
+          source: "Holiday Card 2019",
+          cls: "Credit",
+          closed: true,
+          opening: 0,
+          openingDate: "October 1, 2026",
+          done: false,
+        },
+      ];
+
+      var PLAN_GROUPS = [
+        { group: "Monthly bills", rows: ["Rent", "Water and power", "Phone"] },
+        { group: "Everyday", rows: ["Groceries", "Petrol", "Eating out"] },
+        { group: "Set aside", rows: ["Car service", "Holidays"] },
+      ];
+
+      var BACKUP = { last: "November 9, 2026", age: 13, planName: "Household plan" };
+
+      /* Helpers */
+      function money(cents) {
+        var neg = cents < 0;
+        var whole = Math.abs(cents);
+        var text = (whole / 100).toFixed(2);
+        var parts = text.split(".");
+        var grouped = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return (neg ? "-$" : "$") + grouped + "." + parts[1];
+      }
+      function moneyCell(cents) {
+        return '<span class="num ' + (cents < 0 ? "neg" : "") + '">' + money(cents) + "</span>";
+      }
+      function sum(list, keep) {
+        return list.reduce(function (total, entry) {
+          return keep(entry) ? total + entry.amount : total;
+        }, 0);
+      }
+      function totalsFor(id) {
+        var rows = ENTRIES[id] || [];
+        return {
+          working: sum(rows, function () {
+            return true;
+          }),
+          cleared: sum(rows, function (e) {
+            return e.state !== "Uncleared";
+          }),
+          uncleared: sum(rows, function (e) {
+            return e.state === "Uncleared";
+          }),
+        };
+      }
+      function accountById(id) {
+        return ACCOUNTS.filter(function (a) {
+          return a.id === id;
+        })[0];
+      }
+      function balanceOf(account) {
+        if (account.register) return totalsFor(account.id).working;
+        var list = SNAPSHOTS[account.id] || [];
+        return list.length > 0 ? list[0].amount : 0;
+      }
+      function unclearedCount() {
+        var count = 0;
+        var amount = 0;
+        Object.keys(ENTRIES).forEach(function (id) {
+          ENTRIES[id].forEach(function (entry) {
+            if (entry.state === "Uncleared") {
+              count += 1;
+              amount += entry.amount;
+            }
+          });
+        });
+        return { count: count, amount: amount };
+      }
+      function reviewCount() {
+        return CHECKS.filter(function (c) {
+          return c.status === "Needs review";
+        }).length;
+      }
+      function esc(text) {
+        return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function words(count, one, many) {
+        var names = [
+          "no",
+          "one",
+          "two",
+          "three",
+          "four",
+          "five",
+          "six",
+          "seven",
+          "eight",
+          "nine",
+          "ten",
+        ];
+        var name = count <= 10 ? names[count] : String(count);
+        return name + " " + (count === 1 ? one : many);
+      }
+      function capital(text) {
+        return text.charAt(0).toUpperCase() + text.slice(1);
+      }
+
+      /* What needs the household, in the order it should be dealt with */
+      function issuesFor(state) {
+        var planCard = {
+          id: "plan",
+          tone: "soon",
+          chip: "Soon",
+          title: "Plan",
+          fact: "Envelope budgeting is not built yet. Ready to Assign, Assigned, Activity and Available arrive in a later version.",
+          note: "",
+          action: { label: "See the screen", screen: "plan", quiet: true },
+          when: "",
+        };
+        if (state === "setup") {
+          var left = MIGRATION.filter(function (row) {
+            return !row.done;
+          }).length;
+          var gaps = MIGRATION.filter(function (row) {
+            return row.gap;
+          }).length;
+          return [
+            {
+              id: "migration",
+              tone: "review",
+              chip: "Needs review",
+              title: "Your migration review is still open",
+              fact:
+                "You have confirmed " +
+                (MIGRATION.length - left) +
+                " of " +
+                MIGRATION.length +
+                " accounts from the export. " +
+                capital(words(gaps, "account has", "accounts have")) +
+                " no opening balance in the export.",
+              note: "Nothing is imported until you confirm. The plan stays empty and your choices wait for you.",
+              action: { label: "Continue the review", screen: "setup" },
+              when: "Started October 14",
+            },
+            {
+              id: "empty",
+              tone: "info",
+              chip: "Waiting",
+              title: "No accounts yet",
+              fact: "Accounts, registers, balance checks and Tracking balances appear once setup finishes.",
+              note: "You can also leave the export behind and start fresh with one account.",
+              action: { label: "Start fresh instead", screen: "setup", quiet: true },
+              when: "",
+            },
+            planCard,
+          ];
+        }
+
+        var cleared = totalsFor("everyday").cleared;
+        var difference = RECONCILE.bank - cleared;
+        var waiting = unclearedCount();
+        var blue = totalsFor("blue");
+        var blueWaiting = ENTRIES.blue.filter(function (e) {
+          return e.state === "Uncleared";
+        }).length;
+
+        return [
+          {
+            id: "mismatch",
+            tone: "attention",
+            chip: "Needs attention",
+            title: "Everyday Checking does not match the bank",
+            fact:
+              "At the " +
+              RECONCILE.cutoff +
+              " cutoff the bank balance is " +
+              money(RECONCILE.bank) +
+              " and the cleared balance here is " +
+              money(cleared) +
+              ". The difference is " +
+              money(Math.abs(difference)) +
+              ".",
+            note: "Nothing was saved. INAB never writes an adjustment for you.",
+            action: { label: "Open Reconcile", screen: "reconcile", account: "everyday" },
+            when: "Checked today",
+          },
+          {
+            id: "review",
+            tone: "review",
+            chip: "Needs review",
+            title:
+              capital(words(reviewCount(), "balance check needs", "balance checks need")) +
+              " review",
+            fact: "On November 20 you corrected a posting date in Everyday Checking from November 2 to November 5. The checks from November 4 and November 11 cover that period.",
+            note: "Their saved evidence is kept as it was. Confirm a new check when the corrected balance is right.",
+            action: {
+              label: "Review the checks",
+              screen: "reconcile",
+              account: "everyday",
+              focus: "checks",
+            },
+            when: "Since November 20",
+          },
+          {
+            id: "stale-check",
+            tone: "ageing",
+            chip: "Not checked lately",
+            title: "Blue Card was last reconciled on October 21",
+            fact:
+              "That is 32 days ago, and " +
+              words(blueWaiting, "entry has", "entries have") +
+              " not cleared since then. The account balance is " +
+              money(blue.working) +
+              ".",
+            note: "",
+            action: { label: "Reconcile Blue Card", screen: "reconcile", account: "blue" },
+            when: "32 days",
+          },
+          {
+            id: "uncleared",
+            tone: "info",
+            chip: "Waiting",
+            title: capital(words(waiting.count, "entry is", "entries are")) + " waiting to clear",
+            fact:
+              "Two in Everyday Checking and four in Blue Card, " +
+              money(Math.abs(waiting.amount)) +
+              " in all. They stay out of every balance check until the bank posts them.",
+            note: "",
+            action: { label: "Open the register", screen: "register", account: "everyday" },
+            when: "",
+          },
+          {
+            id: "tracking",
+            tone: "ageing",
+            chip: "Ageing",
+            title: "The Brokerage balance is from September 30",
+            fact:
+              money(SNAPSHOTS.brokerage[0].amount) +
+              " was the last known balance on that date, recorded by hand 53 days ago.",
+            note: "It is the last balance you saw, not a balance for today.",
+            action: { label: "Record a balance", screen: "tracking", account: "brokerage" },
+            when: "53 days",
+          },
+          {
+            id: "backup",
+            tone: "info",
+            chip: "Housekeeping",
+            title: "Your last backup was on " + BACKUP.last,
+            fact:
+              "That is " +
+              BACKUP.age +
+              " days ago. A backup writes a new copy and leaves the open plan alone.",
+            note: "",
+            action: { label: "Back up now", screen: "database" },
+            when: BACKUP.age + " days",
+          },
+          planCard,
+        ];
+      }
+
+      /* Screens */
+      function screenHead(title, line, extra) {
+        return (
+          '<div class="screen-head"><h1>' +
+          esc(title) +
+          "</h1><p>" +
+          line +
+          "</p>" +
+          (extra || "") +
+          "</div>"
+        );
+      }
+
+      function emptyDuringSetup(title, line) {
+        return (
+          '<div class="panel"><div class="empty"><h3>' +
+          esc(title) +
+          "</h3><p>" +
+          esc(line) +
+          '</p><p style="margin-top:10px"><button class="btn btn-primary" data-go="setup">Continue the review</button></p></div></div>'
+        );
+      }
+
+      function renderPlan() {
+        var rows = "";
+        PLAN_GROUPS.forEach(function (group) {
+          rows += '<tr><td colspan="4"><strong>' + esc(group.group) + "</strong></td></tr>";
+          group.rows.forEach(function (name) {
+            rows +=
+              "<tr><td>" +
+              esc(name) +
+              '</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>';
+          });
+        });
+        return (
+          screenHead(
+            "Plan",
+            "Your categories, what you assigned, what you spent, and what is left.",
+          ) +
+          '<div class="panel"><div class="panel-head"><h2>Not built yet</h2><span class="chip chip-soon">Soon</span></div>' +
+          '<div class="panel-body"><p>The Plan holds your category groups, what you assigned this month, what you spent, and what is left in each envelope. Ready to Assign sits at the top. None of it is built, so this screen shows no amounts at all.</p>' +
+          "<p>Accounts, registers, balance checks and Tracking balances work today.</p></div></div>" +
+          '<div class="panel soon-wrap"><div class="panel-head"><h2>The shape it will take</h2><span class="chip chip-soon">No amounts</span></div>' +
+          '<div class="panel-body"><div class="row-wide is-result"><span class="label">Ready to Assign</span><span class="value">&mdash;</span></div></div>' +
+          '<table><thead><tr><th>Category</th><th class="num">Assigned</th><th class="num">Activity</th><th class="num">Available</th></tr></thead><tbody>' +
+          rows +
+          "</tbody></table></div>"
+        );
+      }
+
+      function renderAccounts(state) {
+        if (state === "setup") {
+          return (
+            screenHead("Accounts", "Everything you hold and everything you owe.") +
+            emptyDuringSetup(
+              "No accounts yet",
+              "Accounts appear after you confirm the migration review or start fresh.",
+            )
+          );
+        }
+        var classes = ["Cash", "Credit", "Tracking"];
+        var lines = {
+          Cash: "Money in these accounts is money the Plan can assign.",
+          Credit: "Money owed. Spending on a card reserves cash for the payment.",
+          Tracking: "Held outside the Plan. Each balance is the last one you recorded.",
+        };
+        var out = screenHead(
+          "Accounts",
+          "Everything you hold and everything you owe, grouped by the part they play.",
+        );
+        classes.forEach(function (cls) {
+          var rows = ACCOUNTS.filter(function (a) {
+            return a.cls === cls;
+          })
+            .map(function (account) {
+              var flag = account.flag
+                ? ' <span class="chip chip-review">' + esc(account.flag) + "</span>"
+                : "";
+              var open = account.register
+                ? '<button class="btn btn-small" data-go="register" data-account="' +
+                  account.id +
+                  '">Register</button>'
+                : '<button class="btn btn-small" data-go="tracking" data-account="' +
+                  account.id +
+                  '">Balances</button>';
+              return (
+                "<tr><td><strong>" +
+                esc(account.name) +
+                "</strong></td>" +
+                '<td class="sub">' +
+                esc(account.status) +
+                flag +
+                "</td>" +
+                '<td class="num">' +
+                moneyCell(balanceOf(account)) +
+                "</td>" +
+                '<td class="num">' +
+                open +
+                "</td></tr>"
+              );
+            })
+            .join("");
+          out +=
+            '<div class="panel"><div class="panel-head"><h2>' +
+            cls +
+            ' accounts</h2><span class="sub">' +
+            lines[cls] +
+            "</span></div>" +
+            '<table class="t-accounts"><tbody>' +
+            rows +
+            "</tbody></table></div>";
+        });
+        out += '<p class="sub">Two closed accounts from the export are kept out of this list.</p>';
+        return out;
+      }
+
+      function renderRegister(state, accountId) {
+        if (state === "setup") {
+          return (
+            screenHead("Register", "Every entry in one account.") +
+            emptyDuringSetup("No entries yet", "A register appears once an account exists.")
+          );
+        }
+        var listed = ACCOUNTS.filter(function (a) {
+          return a.register;
+        });
+        var account =
+          accountById(accountId) && accountById(accountId).register
+            ? accountById(accountId)
+            : listed[0];
+        var picker = listed
+          .map(function (a) {
+            return (
+              '<button class="seg-item ' +
+              (a.id === account.id ? "is-on" : "") +
+              '" data-go="register" data-account="' +
+              a.id +
+              '">' +
+              esc(a.name) +
+              "</button>"
+            );
+          })
+          .join("");
+        var rows = ENTRIES[account.id]
+          .map(function (entry) {
+            var chip =
+              entry.state === "Reconciled"
+                ? "chip-ok"
+                : entry.state === "Cleared"
+                  ? "chip-plain"
+                  : "chip-attention";
+            return (
+              '<tr class="' +
+              (entry.opening ? "is-opening" : "") +
+              '"><td class="num" style="text-align:left">' +
+              esc(entry.date) +
+              "</td>" +
+              "<td>" +
+              esc(entry.payee) +
+              "</td>" +
+              '<td class="truncate sub">' +
+              esc(entry.memo) +
+              "</td>" +
+              '<td class="num">' +
+              moneyCell(entry.amount) +
+              "</td>" +
+              '<td><span class="chip ' +
+              chip +
+              '">' +
+              entry.state +
+              "</span></td></tr>"
+            );
+          })
+          .join("");
+        var t = totalsFor(account.id);
+        var body =
+          rows.length > 0
+            ? '<table><thead><tr><th>Date</th><th>Payee</th><th>Memo</th><th class="num">Amount</th><th>State</th></tr></thead><tbody>' +
+              rows +
+              "</tbody></table>"
+            : '<div class="empty"><h3>No entries yet</h3><p>Only the opening balance is recorded for this account.</p></div>';
+        return (
+          screenHead("Register", "Every entry in one account, newest first.") +
+          '<div class="toolbar" style="background:transparent;border:0;padding:0 0 10px"><div class="seg">' +
+          picker +
+          "</div>" +
+          '<span class="toolbar-spacer"></span><span class="chip chip-proto">Prototype control</span></div>' +
+          '<div class="panel"><div class="panel-head"><h2>' +
+          esc(account.name) +
+          '</h2><span class="sub">' +
+          esc(account.cls) +
+          " account</span>" +
+          '<button class="btn btn-small" data-go="reconcile" data-account="' +
+          account.id +
+          '">Reconcile</button></div>' +
+          body +
+          '<div class="panel-foot"><div class="totals">' +
+          '<div class="total"><span class="label">Working balance</span><span class="value ' +
+          (t.working < 0 ? "neg" : "") +
+          '">' +
+          money(t.working) +
+          "</span></div>" +
+          '<div class="total"><span class="label">Cleared</span><span class="value ' +
+          (t.cleared < 0 ? "neg" : "") +
+          '">' +
+          money(t.cleared) +
+          "</span></div>" +
+          '<div class="total"><span class="label">Uncleared</span><span class="value ' +
+          (t.uncleared < 0 ? "neg" : "") +
+          '">' +
+          money(t.uncleared) +
+          "</span></div>" +
+          "</div></div></div>" +
+          '<p class="sub">Uncleared entries are yours, not the bank. They stay out of a balance check until the bank posts them.</p>'
+        );
+      }
+
+      function renderReconcile(state, accountId, focus) {
+        if (state === "setup") {
+          return (
+            screenHead("Reconcile", "Compare one account with the bank.") +
+            emptyDuringSetup(
+              "Nothing to check yet",
+              "Balance checks start once an account has a register.",
+            )
+          );
+        }
+        var listed = ACCOUNTS.filter(function (a) {
+          return a.register;
+        });
+        var account =
+          accountById(accountId) && accountById(accountId).register
+            ? accountById(accountId)
+            : listed[0];
+        var picker = listed
+          .map(function (a) {
+            return (
+              '<button class="seg-item ' +
+              (a.id === account.id ? "is-on" : "") +
+              '" data-go="reconcile" data-account="' +
+              a.id +
+              '">' +
+              esc(a.name) +
+              "</button>"
+            );
+          })
+          .join("");
+        var t = totalsFor(account.id);
+        var open = account.id === "everyday";
+        var difference = RECONCILE.bank - t.cleared;
+        var bankRow = open
+          ? '<span class="fake-input num">' + money(RECONCILE.bank) + "</span>"
+          : '<span class="fake-input sub">Not entered yet</span>';
+        var diffRow = open
+          ? '<span class="value neg">' + money(difference) + "</span>"
+          : '<span class="value">&mdash;</span>';
+        var outcome = open
+          ? '<div class="callout attention"><h4>This does not match</h4><p>The bank is ' +
+            money(Math.abs(difference)) +
+            " lower than the cleared balance here. Nothing was saved. No check, no adjustment, no change to any entry. Look for an entry that is cleared here but not at the bank, then run the check again.</p></div>"
+          : '<div class="callout"><h4>Ready when you are</h4><p>Enter the bank closing balance for the cutoff date. A check that matches is saved only after you confirm it. A check that does not match saves nothing.</p></div>';
+        var checkRows = CHECKS.map(function (check) {
+          var needs = check.status === "Needs review";
+          return (
+            "<tr><td>" +
+            esc(check.date) +
+            "</td><td>" +
+            esc(check.account) +
+            "</td>" +
+            '<td class="num">' +
+            moneyCell(check.balance) +
+            "</td>" +
+            '<td><span class="chip ' +
+            (needs ? "chip-review" : "chip-ok") +
+            '">' +
+            check.status +
+            "</span></td>" +
+            '<td class="num">' +
+            (needs ? '<button class="btn btn-small">Confirm a new check</button>' : "") +
+            "</td></tr>"
+          );
+        }).join("");
+        return (
+          screenHead(
+            "Reconcile",
+            "Compare what the bank says with what this account says, at one cutoff date.",
+          ) +
+          '<div class="toolbar" style="background:transparent;border:0;padding:0 0 10px"><div class="seg">' +
+          picker +
+          "</div>" +
+          '<span class="toolbar-spacer"></span><span class="chip chip-proto">Prototype control</span></div>' +
+          '<div class="panel"><div class="panel-head"><h2>' +
+          esc(account.name) +
+          "</h2>" +
+          (open
+            ? '<span class="chip chip-attention">Does not match</span>'
+            : '<span class="chip chip-plain">No check started</span>') +
+          "</div>" +
+          '<div class="panel-body">' +
+          '<div class="field"><span class="label">Cutoff date</span><span class="fake-input">' +
+          RECONCILE.cutoff +
+          '</span><span class="chip chip-proto">Prototype field</span></div>' +
+          '<div class="field"><span class="label">Bank closing balance</span>' +
+          bankRow +
+          '<span class="chip chip-proto">Prototype field</span></div>' +
+          '<div class="row-wide"><span class="label">Cleared balance here</span><span class="value">' +
+          money(t.cleared) +
+          "</span></div>" +
+          '<div class="row-wide"><span class="label">Waiting to clear, left out of the check</span><span class="value ' +
+          (t.uncleared < 0 ? "neg" : "") +
+          '">' +
+          money(t.uncleared) +
+          "</span></div>" +
+          '<div class="row-wide is-result"><span class="label">Difference</span>' +
+          diffRow +
+          "</div>" +
+          outcome +
+          "</div>" +
+          '<div class="panel-foot"><button class="btn btn-primary">Run the check again</button>' +
+          '<button class="btn" data-go="register" data-account="' +
+          account.id +
+          '">Open the register</button>' +
+          '<span class="chip chip-proto">Prototype buttons</span></div></div>' +
+          '<div class="panel ' +
+          (focus === "checks" ? "is-focus" : "") +
+          '"><div class="panel-head"><h2>Saved checks</h2>' +
+          '<span class="chip chip-review">' +
+          reviewCount() +
+          " need review</span></div>" +
+          '<table><thead><tr><th>Cutoff</th><th>Account</th><th class="num">Balance that matched</th><th>State</th><th></th></tr></thead><tbody>' +
+          checkRows +
+          "</tbody></table>" +
+          '<div class="panel-foot"><p class="sub">A correction to a cleared entry marks every check from that date onward for review. The old evidence is kept exactly as it was saved.</p></div></div>'
+        );
+      }
+
+      function renderTracking(state, accountId) {
+        if (state === "setup") {
+          return (
+            screenHead("Tracking balances", "What you hold and owe outside the Plan.") +
+            emptyDuringSetup(
+              "No Tracking accounts yet",
+              "Tracking balances start after setup finishes.",
+            )
+          );
+        }
+        var tracked = ACCOUNTS.filter(function (a) {
+          return a.cls === "Tracking";
+        });
+        var out = screenHead(
+          "Tracking balances",
+          "Held outside the Plan. You record each balance by hand on the date you saw it.",
+        );
+        tracked.forEach(function (account) {
+          var list = SNAPSHOTS[account.id] || [];
+          var rows = list
+            .map(function (snap, index) {
+              return (
+                "<tr><td>" +
+                esc(snap.date) +
+                "</td>" +
+                '<td class="num">' +
+                moneyCell(snap.amount) +
+                "</td>" +
+                "<td>Recorded by hand</td>" +
+                "<td>" +
+                (index === 0 ? '<span class="chip chip-ok">Last known</span>' : "") +
+                "</td></tr>"
+              );
+            })
+            .join("");
+          var highlight = account.id === accountId ? " is-focus" : "";
+          out +=
+            '<div class="panel' +
+            highlight +
+            '"><div class="panel-head"><h2>' +
+            esc(account.name) +
+            "</h2>" +
+            '<span class="sub">' +
+            esc(account.status) +
+            "</span></div>" +
+            '<div class="panel-body"><div class="row-wide is-result"><span class="label">Last known balance</span><span class="value ' +
+            (list[0].amount < 0 ? "neg" : "") +
+            '">' +
+            money(list[0].amount) +
+            "</span></div>" +
+            "<p>This is the balance on its date, not a balance for today. Balances are never added together, and an older date never replaces a newer one.</p></div>" +
+            '<table><thead><tr><th>Date</th><th class="num">Balance</th><th>Where it came from</th><th></th></tr></thead><tbody>' +
+            rows +
+            "</tbody></table>" +
+            '<div class="panel-foot"><button class="btn btn-primary">Record a balance</button><button class="btn">Correct the last one</button><span class="chip chip-proto">Prototype buttons</span></div></div>';
+        });
+        return out;
+      }
+
+      function renderSetup(state) {
+        var open = state === "setup";
+        var rows = MIGRATION.map(function (row) {
+          var cls =
+            open && !row.done ? '<span class="fake-input sub">Not confirmed</span>' : esc(row.cls);
+          var opening =
+            row.opening === null
+              ? '<span class="sub">None in the export</span>'
+              : moneyCell(row.opening);
+          var mark = row.gap
+            ? '<span class="chip chip-attention">Needs a balance</span>'
+            : open && !row.done
+              ? '<span class="chip chip-review">Waiting for you</span>'
+              : '<span class="chip chip-ok">Confirmed</span>';
+          return (
+            "<tr><td><strong>" +
+            esc(row.source) +
+            "</strong>" +
+            (row.closed ? '<div class="sub">Closed in the export</div>' : "") +
+            "</td>" +
+            "<td>" +
+            cls +
+            "</td>" +
+            '<td class="num">' +
+            opening +
+            "</td>" +
+            "<td>" +
+            mark +
+            "</td></tr>"
+          );
+        }).join("");
+        var head = open
+          ? '<div class="panel"><div class="panel-head"><h2>Review is open</h2><span class="chip chip-review">Needs review</span></div>' +
+            '<div class="panel-body"><p>You are bringing a plan over from YNAB. Confirm what each exported account is, whether it is closed, and the balance it starts from. Two Tracking accounts have no balance in the export, so record one after setup.</p>' +
+            "<p>Nothing is imported until you confirm the whole review. The plan stays empty, and you can stop here and come back. Starting fresh instead closes the review and leaves the export alone.</p></div>" +
+            '<div class="panel-foot"><button class="btn btn-primary">Confirm the review and import</button><button class="btn">Start fresh instead</button><span class="chip chip-proto">Prototype buttons</span></div></div>'
+          : '<div class="panel"><div class="panel-head"><h2>Setup finished on October 14</h2><span class="chip chip-ok">Closed</span></div>' +
+            '<div class="panel-body"><p>This is what you confirmed when the plan came over from YNAB. It stays here as a record. A later import is refused, so a second migration needs a new plan and leaves this one untouched.</p></div></div>';
+        return (
+          screenHead(
+            "Setup and migration review",
+            "What each exported account became in your plan.",
+          ) +
+          head +
+          '<div class="panel"><div class="panel-head"><h2>Accounts in the export</h2><span class="sub">' +
+          MIGRATION.length +
+          " found</span></div>" +
+          '<table><thead><tr><th>Name in the export</th><th>What it is</th><th class="num">Starting balance</th><th>State</th></tr></thead><tbody>' +
+          rows +
+          "</tbody></table>" +
+          '<div class="panel-foot"><p class="sub">The export does not say what class an account is, and it carries no balance for Tracking accounts. You decide both, and the imported monthly figures stay as history.</p></div></div>'
+        );
+      }
+
+      function renderDatabase(state) {
+        return (
+          screenHead("Backups", "The plan you have open, and the copies that keep it safe.") +
+          '<div class="panel"><div class="panel-head"><h2>Open plan</h2><span class="chip chip-ok">Only you can read it</span></div>' +
+          '<div class="panel-body"><div class="row-wide"><span class="label">Name</span><span class="value">' +
+          BACKUP.planName +
+          "</span></div>" +
+          '<div class="row-wide"><span class="label">Where it lives</span><span class="value">One file, in a private folder you chose</span></div>' +
+          '<div class="row-wide"><span class="label">State</span><span class="value">' +
+          (state === "setup" ? "Empty, setup is open" : "In use") +
+          "</span></div></div>" +
+          '<div class="panel-foot"><button class="btn">Show it in Finder</button><span class="chip chip-proto">Prototype button</span>' +
+          '<span class="sub">Only this Mac holds your plan. Nothing is sent anywhere.</span></div></div>' +
+          '<div class="panel"><div class="panel-head"><h2>Backup</h2><span class="chip chip-info">' +
+          BACKUP.age +
+          " days old</span></div>" +
+          '<div class="panel-body"><p>Your last backup was on ' +
+          BACKUP.last +
+          ". A backup always writes a new file and never touches the plan you have open.</p></div>" +
+          '<div class="panel-foot"><button class="btn btn-primary">Back up now</button><span class="chip chip-proto">Prototype button</span></div></div>' +
+          '<div class="panel"><div class="panel-head"><h2>Restore</h2></div>' +
+          '<div class="panel-body"><p>A restore makes a separate copy from a backup and leaves this plan open. You look the copy over, then open it yourself when you are ready.</p></div>' +
+          '<div class="panel-foot"><button class="btn">Restore into a new copy</button><span class="chip chip-proto">Prototype button</span></div></div>'
+        );
+      }
+
+      /* Home, in three shapes */
+      var NAV = [
+        { screen: "home", label: "Home", side: "What needs you", group: "Status" },
+        { screen: "plan", label: "Plan", side: "Plan", group: "Money", soon: true },
+        { screen: "accounts", label: "Accounts", side: "Accounts", group: "Money" },
+        { screen: "register", label: "Register", side: "Register", group: "Money" },
+        { screen: "reconcile", label: "Reconcile", side: "Reconcile", group: "Checks" },
+        { screen: "tracking", label: "Tracking", side: "Tracking balances", group: "Checks" },
+        { screen: "setup", label: "Setup", side: "Setup and migration", group: "Plan file" },
+        { screen: "database", label: "Backups", side: "Backups", group: "Plan file" },
+      ];
+
+      function actionButton(issue, quietByDefault) {
+        if (!issue.action) return "";
+        var quiet = issue.action.quiet || quietByDefault;
+        var urgent = issue.tone === "attention" || issue.tone === "review";
+        var weight = quiet ? "btn-quiet" : urgent ? "btn-primary" : "";
+        return (
+          '<button class="btn ' +
+          weight +
+          '" data-go="' +
+          issue.action.screen +
+          '"' +
+          (issue.action.account ? ' data-account="' + issue.action.account + '"' : "") +
+          (issue.action.focus ? ' data-focus="' + issue.action.focus + '"' : "") +
+          ">" +
+          esc(issue.action.label) +
+          "</button>"
+        );
+      }
+
+      function homeSummary(issues) {
+        var now = issues.filter(function (i) {
+          return i.tone === "attention" || i.tone === "review";
+        }).length;
+        var later = issues.filter(function (i) {
+          return i.tone === "ageing" || i.tone === "info";
+        }).length;
+        return (
+          capital(words(now, "thing needs", "things need")) +
+          " you now. " +
+          capital(words(later, "can", "can")) +
+          " wait."
+        );
+      }
+
+      function homeCards(issues) {
+        var cards = issues
+          .map(function (issue) {
+            return (
+              '<article class="card tone-' +
+              issue.tone +
+              '">' +
+              '<div class="card-head"><span class="chip chip-' +
+              issue.tone +
+              '">' +
+              esc(issue.chip) +
+              "</span>" +
+              (issue.when ? '<span class="when">' + esc(issue.when) + "</span>" : "") +
+              "</div>" +
+              "<h3>" +
+              esc(issue.title) +
+              "</h3>" +
+              "<p>" +
+              esc(issue.fact) +
+              "</p>" +
+              (issue.note ? '<p class="note">' + esc(issue.note) + "</p>" : "") +
+              '<div class="card-foot">' +
+              actionButton(issue, false) +
+              "</div></article>"
+            );
+          })
+          .join("");
+        return (
+          screenHead(
+            "What needs you",
+            homeSummary(issues) + " Nothing here moves your money on its own.",
+          ) +
+          '<div class="card-grid">' +
+          cards +
+          "</div>"
+        );
+      }
+
+      function homeQueue(issues) {
+        var rank = 0;
+        var rows = issues
+          .map(function (issue) {
+            rank += 1;
+            return (
+              '<li class="qrow tone-' +
+              issue.tone +
+              '">' +
+              '<div class="qrank">' +
+              rank +
+              "</div>" +
+              '<div class="qbody"><div class="card-head"><h3>' +
+              esc(issue.title) +
+              "</h3>" +
+              '<span class="chip chip-' +
+              issue.tone +
+              '">' +
+              esc(issue.chip) +
+              "</span></div>" +
+              "<p>" +
+              esc(issue.fact) +
+              "</p>" +
+              (issue.note ? '<p class="note">' + esc(issue.note) + "</p>" : "") +
+              "</div>" +
+              '<div class="qact">' +
+              actionButton(issue, false) +
+              "</div></li>"
+            );
+          })
+          .join("");
+        return (
+          screenHead(
+            "What needs you",
+            homeSummary(issues) + " Deal with the top one and the list gets shorter.",
+          ) +
+          '<ol class="queue">' +
+          rows +
+          "</ol>" +
+          '<p class="sub" style="margin-top:12px">That is the whole list. Every other screen is behind the button at the top right.</p>'
+        );
+      }
+
+      function renderStrip(issues, open) {
+        var now = issues.filter(function (i) {
+          return i.tone === "attention" || i.tone === "review";
+        }).length;
+        var later = issues.filter(function (i) {
+          return i.tone === "ageing" || i.tone === "info";
+        }).length;
+        var head =
+          '<div class="strip-head"><span class="line"><strong>' +
+          capital(words(now, "thing needs", "things need")) +
+          " you now.</strong> " +
+          capital(words(later, "can", "can")) +
+          " wait.</span>" +
+          '<button class="btn btn-small" data-strip="1">' +
+          (open ? "Hide" : "Show") +
+          "</button></div>";
+        if (!open) return '<section class="strip">' + head + "</section>";
+        var rows = issues
+          .map(function (issue) {
+            return (
+              '<li class="strip-row"><span class="dot tone-' +
+              issue.tone +
+              '"></span>' +
+              '<span class="strip-title">' +
+              esc(issue.title) +
+              "</span>" +
+              (issue.tone === "soon" ? '<span class="chip chip-soon">Soon</span>' : "") +
+              '<span class="strip-fact">' +
+              esc(issue.fact) +
+              "</span>" +
+              actionButton(issue, true) +
+              "</li>"
+            );
+          })
+          .join("");
+        return (
+          '<section class="strip">' + head + '<ul class="strip-list">' + rows + "</ul></section>"
+        );
+      }
+
+      /* Chrome */
+      function renderToolbar(screen) {
+        var items = NAV.map(function (item) {
+          return (
+            '<button class="seg-item ' +
+            (item.screen === screen ? "is-on" : "") +
+            (item.soon ? " is-soon" : "") +
+            '" data-go="' +
+            item.screen +
+            '">' +
+            esc(item.label) +
+            (item.soon ? " &middot; soon" : "") +
+            "</button>"
+          );
+        }).join("");
+        return (
+          '<nav class="toolbar"><div class="seg">' +
+          items +
+          '</div><span class="toolbar-spacer"></span>' +
+          '<span class="toolbar-note">' +
+          TODAY +
+          "</span></nav>"
+        );
+      }
+
+      function renderSidebar(screen) {
+        var groups = [];
+        NAV.forEach(function (item) {
+          if (groups.indexOf(item.group) === -1) groups.push(item.group);
+        });
+        var html = groups
+          .map(function (group) {
+            var items = NAV.filter(function (item) {
+              return item.group === group;
+            })
+              .map(function (item) {
+                return (
+                  '<li><button class="side-item ' +
+                  (item.screen === screen ? "is-on" : "") +
+                  (item.soon ? " is-soon" : "") +
+                  '" data-go="' +
+                  item.screen +
+                  '">' +
+                  esc(item.side) +
+                  (item.soon ? '<span class="side-count">soon</span>' : "") +
+                  "</button></li>"
+                );
+              })
+              .join("");
+            return (
+              '<div class="side-group"><div class="side-title">' +
+              group +
+              "</div><ul>" +
+              items +
+              "</ul></div>"
+            );
+          })
+          .join("");
+        return '<aside class="sidebar">' + html + "</aside>";
+      }
+
+      function renderStudioBar() {
+        var layout = LAYOUTS.filter(function (l) {
+          return l.key === APP.variant;
+        })[0];
+        var layoutButtons = LAYOUTS.map(function (l) {
+          return (
+            '<button class="btn ' +
+            (l.key === APP.variant ? "is-on" : "") +
+            '" data-variant="' +
+            l.key +
+            '">' +
+            esc(l.title) +
+            "</button>"
+          );
+        }).join("");
+        var stateButtons = STATES.map(function (s) {
+          return (
+            '<button class="btn ' +
+            (s.key === APP.state ? "is-on" : "") +
+            '" data-state="' +
+            s.key +
+            '">' +
+            esc(s.title) +
+            "</button>"
+          );
+        }).join("");
+        var looks = [
+          { key: "system", label: "System" },
+          { key: "light", label: "Light" },
+          { key: "dark", label: "Dark" },
+        ]
+          .map(function (l) {
+            return (
+              '<button class="btn ' +
+              (l.key === APP.appearance ? "is-on" : "") +
+              '" data-appearance="' +
+              l.key +
+              '">' +
+              l.label +
+              "</button>"
+            );
+          })
+          .join("");
+        return (
+          '<footer class="studio"><span class="group-label">Studio, not part of the app.</span>' +
+          '<span class="group"><span class="group-label">Layout</span>' +
+          layoutButtons +
+          "</span>" +
+          '<span class="group"><span class="group-label">State</span>' +
+          stateButtons +
+          "</span>" +
+          '<span class="group"><span class="group-label">Look</span>' +
+          looks +
+          "</span>" +
+          '<span class="spacer"></span><span class="group-label">' +
+          esc(layout.note) +
+          "</span></footer>"
+        );
+      }
+
+      function screenBody() {
+        if (APP.screen === "plan") return renderPlan();
+        if (APP.screen === "accounts") return renderAccounts(APP.state);
+        if (APP.screen === "register") return renderRegister(APP.state, APP.account);
+        if (APP.screen === "reconcile") return renderReconcile(APP.state, APP.account, APP.focus);
+        if (APP.screen === "tracking") return renderTracking(APP.state, APP.account);
+        if (APP.screen === "setup") return renderSetup(APP.state);
+        if (APP.screen === "database") return renderDatabase(APP.state);
+        return "";
+      }
+
+      var APP = {
+        variant: "cards",
+        state: "inuse",
+        screen: "home",
+        account: "everyday",
+        focus: "",
+        sidebar: false,
+        strip: true,
+        appearance: "system",
+      };
+
+      function render() {
+        var issues = issuesFor(APP.state);
+        var atHome = APP.screen === "home";
+        var body;
+        if (!atHome) body = screenBody();
+        else if (APP.variant === "queue") body = homeQueue(issues);
+        else if (APP.variant === "banner")
+          body =
+            screenHead("Accounts", "Everything you hold and everything you owe.") +
+            renderAccountsBody(APP.state);
+        else body = homeCards(issues);
+
+        var titleRight = "";
+        if (APP.variant === "queue") {
+          titleRight =
+            '<button class="btn btn-small" data-sidebar="1">' +
+            (APP.sidebar ? "Hide screens" : "Show every screen") +
+            "</button>";
+        }
+        var titleLeftExtra =
+          APP.variant === "queue" && !atHome
+            ? '<button class="btn btn-small" data-go="home">What needs you</button>'
+            : "";
+
+        var head =
+          '<header class="titlebar"><div class="lights"><span class="light red"></span><span class="light amber"></span><span class="light green"></span></div>' +
+          '<div class="title-left-extra">' +
+          titleLeftExtra +
+          "</div>" +
+          '<div class="title-mid">INAB <span class="quiet">&middot; ' +
+          BACKUP.planName +
+          "</span></div>" +
+          '<div class="title-right">' +
+          titleRight +
+          "</div></header>";
+
+        var toolbar = APP.variant === "queue" ? "" : renderToolbar(APP.screen);
+        var strip = APP.variant === "banner" ? renderStrip(issues, APP.strip) : "";
+        var side = APP.variant === "queue" && APP.sidebar ? renderSidebar(APP.screen) : "";
+
+        document.getElementById("app").innerHTML =
+          '<div class="win">' +
+          head +
+          toolbar +
+          strip +
+          '<div class="body-area">' +
+          side +
+          '<main class="content"><div class="pad">' +
+          body +
+          "</div></main></div>" +
+          "</div>" +
+          renderStudioBar();
+
+        var content = document.querySelector(".content");
+        if (content) content.scrollTop = 0;
+      }
+
+      /* The banner layout uses the account list as its home body */
+      function renderAccountsBody(state) {
+        var full = renderAccounts(state);
+        var cut = full.indexOf('<div class="panel"');
+        return cut === -1 ? full : full.slice(cut);
+      }
+
+      /* Address and controls */
+      function readAddress() {
+        var params = new URLSearchParams(window.location.search);
+        var variant = params.get("variant");
+        var state = params.get("state");
+        var screen = params.get("screen");
+        var account = params.get("account");
+        if (variant && window.STUDIO_LAYOUTS.indexOf(variant) !== -1) APP.variant = variant;
+        if (state === "setup" || state === "inuse") APP.state = state;
+        if (
+          screen &&
+          NAV.some(function (item) {
+            return item.screen === screen;
+          })
+        )
+          APP.screen = screen;
+        if (account && accountById(account)) APP.account = account;
+        if (APP.variant === "queue" && APP.screen !== "home") APP.sidebar = true;
+      }
+
+      function writeAddress() {
+        var params = new URLSearchParams();
+        params.set("variant", APP.variant);
+        if (APP.state !== "inuse") params.set("state", APP.state);
+        if (APP.screen !== "home") params.set("screen", APP.screen);
+        if (APP.screen === "register" || APP.screen === "reconcile" || APP.screen === "tracking") {
+          params.set("account", APP.account);
+        }
+        try {
+          window.history.replaceState({}, "", window.location.pathname + "?" + params.toString());
+        } catch (error) {
+          /* Some viewers refuse to rewrite the address. The page keeps working without it. */
+        }
+      }
+
+      function go(screen, account, focus) {
+        APP.screen = screen;
+        APP.focus = focus || "";
+        if (account) APP.account = account;
+        if (APP.variant === "queue") APP.sidebar = screen !== "home";
+        render();
+        writeAddress();
+      }
+
+      document.addEventListener("click", function (event) {
+        var target = event.target.closest(
+          "[data-go],[data-variant],[data-state],[data-appearance],[data-sidebar],[data-strip]",
+        );
+        if (!target) return;
+        if (target.hasAttribute("data-go")) {
+          go(
+            target.getAttribute("data-go"),
+            target.getAttribute("data-account"),
+            target.getAttribute("data-focus"),
+          );
+          return;
+        }
+        if (target.hasAttribute("data-variant")) {
+          APP.variant = target.getAttribute("data-variant");
+          APP.sidebar = APP.variant === "queue" && APP.screen !== "home";
+          render();
+          writeAddress();
+          return;
+        }
+        if (target.hasAttribute("data-state")) {
+          APP.state = target.getAttribute("data-state");
+          APP.screen = APP.state === "setup" && APP.screen !== "home" ? "setup" : APP.screen;
+          render();
+          writeAddress();
+          return;
+        }
+        if (target.hasAttribute("data-appearance")) {
+          APP.appearance = target.getAttribute("data-appearance");
+          if (APP.appearance === "system")
+            document.documentElement.removeAttribute("data-appearance");
+          else document.documentElement.setAttribute("data-appearance", APP.appearance);
+          render();
+          return;
+        }
+        if (target.hasAttribute("data-sidebar")) {
+          APP.sidebar = !APP.sidebar;
+          render();
+          return;
+        }
+        if (target.hasAttribute("data-strip")) {
+          APP.strip = !APP.strip;
+          render();
+        }
+      });
+
+      readAddress();
+      render();
+      writeAddress();
+    </script>
+  </body>
+</html>
