@@ -33,12 +33,21 @@
       "line": "The envelope budget for a month: category groups with Assigned, Activity, and Available, above Ready to Assign.",
       "status": "missing",
       "note": "Waits for the envelope budget itself, which is a later build slice. The mockups show the target so the window shape does not change when it arrives.",
-      "rules": [],
+      "rules": [
+        "The month changes with arrows in the header. Beside them a picker opens a grid of months and years, so a distant month takes one reach instead of many steps.",
+        "One control returns to the month in progress from anywhere in the past or the future.",
+        "Money waiting to be assigned is a banner above the month, not a quiet reading in the title bar. It names the amount, says where the money sits, and offers the next move.",
+        "What needs an answer stands in the panel on the right, beside the month rather than above it.",
+        "When the panel is put away, the way back to it is loud enough to find without hunting, and it says how many answers are waiting.",
+        "The switch between what needs an answer and the whole month changes the list in the middle. The panel keeps the answers either way.",
+        "Choosing an answer in the panel selects the category it is about in the month, and brings that row into view.",
+        "Only the chosen answer is open. The rest are one line each, so a long list of answers still reads at a glance.",
+        "Answers are grouped by what they are, and each heading carries the verb with a count. A row under a heading names only the category and its amount, so a long list reads without repeating itself.",
+        "When more answers are waiting than the panel can hold, the panel shows the first few and counts the rest. One control opens the whole list, and one puts it back to the first few."
+      ],
       "proposed": ["Ready to Assign stays visible while the month is on screen."],
       "questions": [
-        "Is the Plan the first thing the app opens on, or a place reached from a status page?",
-        "Does a month change with arrows in the header, or from a list of months?",
-        "Once the budget is built, is money waiting to be assigned a standing invitation on the home screen, or only a problem when the month is over assigned?"
+        "Is the Plan the first thing the app opens on, or a place reached from a status page?"
       ]
     },
     {
@@ -280,6 +289,96 @@
         }
       ],
       "verdict": "Superseded on November 22, 2026 by the three pane ledger. Its list of things waiting for a decision is kept as the Review place inside that window."
+    },
+    {
+      "id": "plan-table",
+      "title": "Assign in the table",
+      "line": "The month is a grid you move through and type into, so Ready to Assign counts down as you give money a job.",
+      "file": "mac-plan-table.html",
+      "kind": "draft",
+      "date": "2026-11-26",
+      "layouts": [
+        {
+          "key": "banner-arrows",
+          "title": "Money waiting as a wide banner, month stepped in the header",
+          "status": "draft"
+        },
+        {
+          "key": "banner-list",
+          "title": "Money waiting as a wide banner, months listed beside the places",
+          "status": "draft"
+        },
+        {
+          "key": "pill-arrows",
+          "title": "Money waiting as a quiet reading in the title bar, month stepped in the header",
+          "status": "draft"
+        },
+        {
+          "key": "pill-list",
+          "title": "Money waiting as a quiet reading in the title bar, months listed beside the places",
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "plan-decide",
+      "title": "Decide first",
+      "line": "The month opens on what needs an answer, each with the one action that settles it, and the whole month sits underneath.",
+      "file": "mac-plan-decide.html",
+      "kind": "draft",
+      "date": "2026-11-26",
+      "layouts": [
+        {
+          "key": "strip",
+          "title": "What needs an answer sits above the month",
+          "status": "draft"
+        },
+        {
+          "key": "panel",
+          "title": "What needs an answer stands in the side panel",
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "plan-envelope",
+      "title": "One category at a time",
+      "line": "What is left to spend is the headline for every category, and the detail panel holds the rest of the story.",
+      "file": "mac-plan-envelope.html",
+      "kind": "draft",
+      "date": "2026-11-26",
+      "layouts": [
+        {
+          "key": "grouped",
+          "title": "Categories under their groups",
+          "status": "draft"
+        },
+        {
+          "key": "attention",
+          "title": "Categories ordered by how little is left",
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "plan-answers",
+      "title": "Answers beside the month",
+      "line": "The month fills the middle, what needs an answer stands beside it, and a picker reaches any month in one go.",
+      "file": "mac-plan-panel.html",
+      "kind": "draft",
+      "date": "2026-11-26",
+      "layouts": [
+        {
+          "key": "queue-middle",
+          "title": "A switch narrows the month to the rows that need an answer",
+          "status": "draft"
+        },
+        {
+          "key": "queue-panel",
+          "title": "A switch changes the panel between the answers and the chosen category",
+          "status": "later option"
+        }
+      ]
     }
   ]
 }

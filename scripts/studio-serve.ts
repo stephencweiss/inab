@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { existsSync, readFileSync, watch } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { resolveStudioFile } from "./studio-serve-resolve.ts";
 import type { StudioResult } from "./checks/studio.ts";
 
 const ROOT = process.cwd();
@@ -48,16 +49,27 @@ await build();
 
 createServer((request, response) => {
   const requested = new URL(request.url ?? "/", `http://localhost:${PORT}`).pathname;
-  const relative = requested === "/" ? "index.html" : requested.slice(1);
-  const file = path.join(STUDIO, relative);
-  if (!file.startsWith(STUDIO + path.sep) || !existsSync(file)) {
+  const file = resolveStudioFile(STUDIO, requested);
+  if (file === null) {
     response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
     response.end("Not found in the Studio folder.");
     return;
   }
+  /**
+   * The file is read before the heading is sent, so a read that fails answers with a
+   * failure instead of escaping the request and stopping the whole server.
+   */
+  let body: Buffer;
+  try {
+    body = readFileSync(file);
+  } catch {
+    response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+    response.end("The Studio could not read that file.");
+    return;
+  }
   const type = TYPES.get(path.extname(file)) ?? "application/octet-stream";
   response.writeHead(200, { "content-type": type, "cache-control": "no-store" });
-  response.end(readFileSync(file));
+  response.end(body);
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`Studio at http://localhost:${PORT}/`);
 });

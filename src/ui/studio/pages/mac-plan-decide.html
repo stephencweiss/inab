@@ -1,0 +1,2055 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="layouts" content="strip,panel" />
+    <title>INAB — Plan decisions</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #d8d8de;
+        --bg: #ffffff;
+        --bg-sidebar: #eceaf0;
+        --bg-sidebar-2: #e6e4ec;
+        --bg-inspector: #f7f7fa;
+        --bg-bar: #f4f4f7;
+        --bg-head: #fbfbfd;
+        --bg-chip: rgba(0, 0, 0, 0.06);
+        --bg-soon: rgba(0, 0, 0, 0.05);
+        --text: #1d1d20;
+        --dim: #6b6b73;
+        --faint: #9a9aa3;
+        --line: rgba(0, 0, 0, 0.1);
+        --line-2: rgba(0, 0, 0, 0.16);
+        --accent: #0a62c9;
+        --accent-soft: rgba(10, 98, 201, 0.12);
+        --on-accent: #ffffff;
+        --hover: rgba(0, 0, 0, 0.045);
+        --neg: #b02a20;
+        --neg-bg: rgba(176, 42, 32, 0.1);
+        --pos: #16723a;
+        --warn: #8a5900;
+        --warn-bg: rgba(216, 160, 0, 0.14);
+        --ok-bg: rgba(22, 114, 58, 0.12);
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.16);
+        --sidebar-w: 208px;
+        --inspector-w: 284px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-appearance="light"]) {
+          --page: #131316;
+          --bg: #1d1d20;
+          --bg-sidebar: #232328;
+          --bg-sidebar-2: #1f1f24;
+          --bg-inspector: #232328;
+          --bg-bar: #2a2a30;
+          --bg-head: #232328;
+          --bg-chip: rgba(255, 255, 255, 0.09);
+          --bg-soon: rgba(255, 255, 255, 0.07);
+          --text: #f2f2f5;
+          --dim: #a0a0a9;
+          --faint: #75757e;
+          --line: rgba(255, 255, 255, 0.11);
+          --line-2: rgba(255, 255, 255, 0.18);
+          --accent: #2f7fe8;
+          --accent-soft: rgba(47, 127, 232, 0.2);
+          --on-accent: #ffffff;
+          --hover: rgba(255, 255, 255, 0.06);
+          --neg: #f0796c;
+          --neg-bg: rgba(240, 121, 108, 0.16);
+          --pos: #5ed08a;
+          --warn: #e8bd5a;
+          --warn-bg: rgba(232, 189, 90, 0.16);
+          --ok-bg: rgba(94, 208, 138, 0.14);
+          --shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+      }
+      :root[data-appearance="dark"] {
+        --page: #131316;
+        --bg: #1d1d20;
+        --bg-sidebar: #232328;
+        --bg-sidebar-2: #1f1f24;
+        --bg-inspector: #232328;
+        --bg-bar: #2a2a30;
+        --bg-head: #232328;
+        --bg-chip: rgba(255, 255, 255, 0.09);
+        --bg-soon: rgba(255, 255, 255, 0.07);
+        --text: #f2f2f5;
+        --dim: #a0a0a9;
+        --faint: #75757e;
+        --line: rgba(255, 255, 255, 0.11);
+        --line-2: rgba(255, 255, 255, 0.18);
+        --accent: #2f7fe8;
+        --accent-soft: rgba(47, 127, 232, 0.2);
+        --on-accent: #ffffff;
+        --hover: rgba(255, 255, 255, 0.06);
+        --neg: #f0796c;
+        --neg-bg: rgba(240, 121, 108, 0.16);
+        --pos: #5ed08a;
+        --warn: #e8bd5a;
+        --warn-bg: rgba(232, 189, 90, 0.16);
+        --ok-bg: rgba(94, 208, 138, 0.14);
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font:
+          13px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Text",
+          "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .neg {
+        color: var(--neg);
+      }
+      .pos {
+        color: var(--pos);
+      }
+      .muted {
+        color: var(--dim);
+      }
+      .right {
+        text-align: right;
+      }
+
+      /* ---------- studio bar (prototype only) ---------- */
+      .studio {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-bar);
+      }
+      .studio-tag {
+        font-size: 10px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--faint);
+        border: 1px solid var(--line-2);
+        border-radius: 4px;
+        padding: 2px 6px;
+      }
+      .studio-group {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .studio-group > span {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      .seg {
+        display: flex;
+        border: 1px solid var(--line-2);
+        border-radius: 7px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .seg button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .seg button + button {
+        border-left: 1px solid var(--line);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .studio-key {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--dim);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: nowrap;
+      }
+      .studio-note {
+        flex: 0 0 100%;
+        font-size: 11.5px;
+        color: var(--faint);
+        margin: 0;
+      }
+
+      /* ---------- window ---------- */
+      .frame {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        padding: 14px;
+      }
+      .window {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        border: 1px solid var(--line-2);
+        border-radius: 11px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .titlebar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 12px;
+        background: linear-gradient(var(--bg-head), var(--bg-bar));
+        border-bottom: 1px solid var(--line);
+      }
+      .lights {
+        display: flex;
+        gap: 7px;
+        margin-right: 4px;
+      }
+      .lights i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: block;
+      }
+      .lights i:nth-child(1) {
+        background: #ec6a5f;
+      }
+      .lights i:nth-child(2) {
+        background: #f4bf50;
+      }
+      .lights i:nth-child(3) {
+        background: #61c454;
+      }
+      .win-title {
+        flex: 1 1 auto;
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .icon-btn {
+        appearance: none;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        width: 26px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dim);
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+      .icon-btn:hover {
+        background: var(--hover);
+      }
+      .icon-btn[aria-pressed="true"] {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .icon-btn svg {
+        width: 15px;
+        height: 15px;
+        display: block;
+      }
+      .panes {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+      }
+
+      /* ---------- sidebar ---------- */
+      .sidebar {
+        flex: 0 0 var(--sidebar-w);
+        width: var(--sidebar-w);
+        background: linear-gradient(var(--bg-sidebar), var(--bg-sidebar-2));
+        border-right: 1px solid var(--line);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px 8px 16px;
+        transition:
+          flex-basis 0.2s ease,
+          width 0.2s ease,
+          opacity 0.16s ease;
+      }
+      .window.no-sidebar .sidebar {
+        flex-basis: 0;
+        width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        opacity: 0;
+        border-right: 0;
+      }
+      .src-head {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+        padding: 10px 8px 4px;
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .src-head .num {
+        font-size: 11px;
+        letter-spacing: 0;
+        text-transform: none;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      .src {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        color: var(--text);
+      }
+      .src:hover {
+        background: var(--hover);
+      }
+      .src[aria-current="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .src[aria-current="true"] .src-sub,
+      .src[aria-current="true"] .src-amt {
+        color: var(--on-accent);
+        opacity: 0.92;
+      }
+      .src-main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .src-name {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .src-sub {
+        display: block;
+        font-size: 11px;
+        color: var(--dim);
+      }
+      .src.indent {
+        padding-left: 14px;
+      }
+      .src.soon,
+      .src.soon .src-name {
+        color: var(--faint);
+      }
+      .pill {
+        flex: 0 0 auto;
+        font-size: 9.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        background: var(--bg-soon);
+        color: var(--faint);
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .src-amt {
+        flex: 0 0 auto;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+
+      /* ---------- center ---------- */
+      .center {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        container-type: inline-size;
+      }
+      .pane-head {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-head);
+      }
+      .pane-head h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .pane-head p {
+        margin: 2px 0 0;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .head-main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .head-acts {
+        flex: 0 0 auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .month {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        border: 1px solid var(--line-2);
+        border-radius: 7px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .month button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 4px 9px;
+        cursor: pointer;
+        color: var(--dim);
+      }
+      .month button:hover {
+        background: var(--hover);
+      }
+      .month .month-name {
+        padding: 4px 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .btn {
+        appearance: none;
+        border: 1px solid var(--line-2);
+        border-radius: 6px;
+        background: var(--bg);
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--hover);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+      .btn.primary:hover {
+        filter: brightness(1.07);
+      }
+      .btn.small {
+        padding: 3px 8px;
+        font-size: 11.5px;
+      }
+      .btn.wide {
+        width: 100%;
+        text-align: center;
+      }
+      .pane-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+      }
+      .pane-foot {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 18px;
+        padding: 8px 16px;
+        border-top: 1px solid var(--line);
+        background: var(--bg-head);
+        font-size: 11.5px;
+      }
+      .foot-stat {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .foot-stat b {
+        font-weight: 600;
+      }
+      .foot-stat span {
+        color: var(--dim);
+      }
+      .foot-stat.lead b {
+        font-size: 13px;
+      }
+      .keys {
+        flex: 1 0 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        align-items: center;
+        margin-top: 2px;
+        padding-top: 7px;
+        border-top: 1px solid var(--line);
+        color: var(--dim);
+      }
+      .keys span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      kbd {
+        display: inline-block;
+        min-width: 17px;
+        padding: 1px 4px;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        background: var(--bg-inspector);
+        font: inherit;
+        font-size: 10.5px;
+        text-align: center;
+        color: var(--dim);
+      }
+
+      /* ---------- not built ribbon ---------- */
+      .ribbon {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 7px 16px;
+        background: var(--warn-bg);
+        border-bottom: 1px solid var(--line);
+        font-size: 11.5px;
+        color: var(--warn);
+      }
+      .ribbon strong {
+        font-weight: 650;
+      }
+      .ribbon .soon {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        border: 1px solid currentColor;
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .ribbon .sp {
+        flex: 1 1 auto;
+      }
+      .ribbon button {
+        font-size: 11px;
+        padding: 2px 8px;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      /* ---------- decisions ---------- */
+      .decs-wrap {
+        flex: 0 0 auto;
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-head);
+      }
+      .decs-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .decs-head h2 {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .decs-head .count {
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .decs {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        align-items: start;
+      }
+      @container (min-width: 720px) {
+        .decs.row {
+          grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        }
+      }
+      .dec {
+        border: 1px solid var(--line-2);
+        border-left: 3px solid var(--faint);
+        border-radius: 8px;
+        background: var(--bg);
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        cursor: pointer;
+        min-width: 0;
+      }
+      .dec:hover {
+        background: var(--hover);
+      }
+      .dec[aria-current="true"] {
+        border-color: var(--accent);
+        border-left-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+      .dec.invite {
+        border-left-color: var(--accent);
+      }
+      .dec.over {
+        border-left-color: var(--neg);
+      }
+      .dec.unsettled {
+        border-left-color: var(--warn);
+      }
+      .dec.compact {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 10px;
+      }
+      .dec.compact .dec-amt {
+        font-size: 13px;
+      }
+      .dec-top {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .dec-tag {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      .dec.compact .dec-tag {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dec-amt {
+        flex: 0 0 auto;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .dec-line {
+        margin: 0;
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .dec-acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .dec-note {
+        margin: 0;
+        font-size: 11.5px;
+        color: var(--warn);
+        background: var(--warn-bg);
+        border-radius: 6px;
+        padding: 6px 8px;
+      }
+      .form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .form select,
+      .form input {
+        border: 1px solid var(--line-2);
+        border-radius: 6px;
+        background: var(--bg);
+        padding: 3px 6px;
+        font-size: 12px;
+        max-width: 100%;
+      }
+      .form input {
+        width: 92px;
+        text-align: right;
+      }
+      .form select {
+        max-width: 150px;
+      }
+      .decs-clear {
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--pos);
+        border-radius: 8px;
+        background: var(--ok-bg);
+        padding: 9px 11px;
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .decs-clear strong {
+        color: var(--text);
+      }
+      .decbar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-head);
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+
+      /* ---------- table ---------- */
+      table.grid {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      table.grid th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--bg-head);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--faint);
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      table.grid td {
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      table.grid td.clip {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      table.grid tr.row {
+        cursor: pointer;
+      }
+      table.grid tr.row:hover td {
+        background: var(--hover);
+      }
+      table.grid tr.row[aria-selected="true"] td {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      table.grid tr.row[aria-selected="true"] .neg,
+      table.grid tr.row[aria-selected="true"] .pos,
+      table.grid tr.row[aria-selected="true"] .muted {
+        color: var(--on-accent);
+      }
+      table.grid tr.row[aria-selected="true"] .avail-chip {
+        background: rgba(255, 255, 255, 0.22);
+        color: var(--on-accent);
+      }
+      table.grid tr.row.flag td:first-child {
+        box-shadow: inset 3px 0 0 var(--neg);
+      }
+      table.grid tr.row.wait td:first-child {
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      tr.group td {
+        background: var(--bg-chip);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      .avail-chip {
+        display: inline-block;
+        border-radius: 9px;
+        padding: 1px 7px;
+        background: var(--bg-chip);
+        font-size: 12px;
+      }
+      .avail-chip.neg {
+        background: var(--neg-bg);
+        color: var(--neg);
+        font-weight: 600;
+      }
+      .avail-chip.zero {
+        background: transparent;
+        color: var(--dim);
+      }
+      .c-carry {
+        width: 78px;
+      }
+      .c-assign {
+        width: 84px;
+      }
+      .c-act {
+        width: 84px;
+      }
+      .c-avail {
+        width: 96px;
+      }
+      @container (max-width: 640px) {
+        .c-carry {
+          display: none;
+        }
+      }
+      @container (max-width: 530px) {
+        .c-act {
+          display: none;
+        }
+      }
+      @container (max-width: 470px) {
+        table.grid th,
+        table.grid td {
+          padding-left: 8px;
+          padding-right: 8px;
+        }
+      }
+      .quiet-month {
+        padding: 34px 20px;
+        color: var(--faint);
+        font-size: 12.5px;
+        text-align: center;
+      }
+
+      /* ---------- inspector ---------- */
+      .inspector {
+        flex: 0 0 var(--inspector-w);
+        width: var(--inspector-w);
+        min-width: 0;
+        overflow: hidden auto;
+        background: var(--bg-inspector);
+        border-left: 1px solid var(--line);
+        transition:
+          flex-basis 0.22s ease,
+          width 0.22s ease,
+          opacity 0.18s ease;
+      }
+      .window.no-inspector .inspector {
+        flex-basis: 0;
+        width: 0;
+        opacity: 0;
+        border-left: 0;
+      }
+      .insp-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--bg-inspector);
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 11px 12px 9px;
+        border-bottom: 1px solid var(--line);
+      }
+      .insp-head h2 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .insp-head p {
+        margin: 2px 0 0;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .insp-body {
+        padding: 11px 12px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .insp-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .insp-group h3 {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .kv {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .kv dt {
+        color: var(--dim);
+        font-size: 12px;
+        margin: 0;
+      }
+      .kv dd {
+        margin: 0;
+        font-size: 12.5px;
+        text-align: right;
+      }
+      .kv.big dd {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .rule {
+        height: 1px;
+        background: var(--line);
+        margin: 1px 0;
+      }
+      .note {
+        border-radius: 7px;
+        padding: 9px 11px;
+        font-size: 12px;
+        line-height: 1.5;
+        background: var(--bg-soon);
+        color: var(--dim);
+        margin: 0;
+      }
+      .note.warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .empty {
+        padding: 28px 16px;
+        color: var(--faint);
+        font-size: 12px;
+        text-align: center;
+      }
+
+      /* ---------- sample amounts hidden ---------- */
+      .window[data-amounts="off"] .dec-amt {
+        color: var(--faint);
+        font-weight: 400;
+      }
+      .window[data-amounts="off"] .dec.invite,
+      .window[data-amounts="off"] .dec.over,
+      .window[data-amounts="off"] .dec.unsettled {
+        border-left-color: var(--faint);
+      }
+      .window[data-amounts="off"] .avail-chip {
+        background: transparent;
+        color: var(--faint);
+        font-weight: 400;
+      }
+      .window[data-amounts="off"] .neg,
+      .window[data-amounts="off"] .pos {
+        color: var(--faint);
+      }
+      .window[data-amounts="off"] tr.row.flag td:first-child,
+      .window[data-amounts="off"] tr.row.wait td:first-child {
+        box-shadow: none;
+      }
+
+      @media (max-width: 1020px) {
+        :root {
+          --sidebar-w: 192px;
+          --inspector-w: 258px;
+        }
+        .frame {
+          padding: 9px;
+        }
+      }
+      @media (max-width: 820px) {
+        :root {
+          --sidebar-w: 176px;
+          --inspector-w: 240px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="studio">
+      <span class="studio-tag">Studio controls — prototype only</span>
+      <div class="studio-group">
+        <span>Decisions</span>
+        <div class="seg" id="seg-variant">
+          <button type="button" data-act="variant" data-variant="strip">Above the table</button>
+          <button type="button" data-act="variant" data-variant="panel">In the panel</button>
+        </div>
+      </div>
+      <div class="studio-group">
+        <span>Month</span>
+        <div class="seg" id="seg-stage">
+          <button type="button" data-act="stage" data-stage="waiting">Decisions waiting</button>
+          <button type="button" data-act="stage" data-stage="settled">All settled</button>
+        </div>
+      </div>
+      <div class="studio-group">
+        <span>Appearance</span>
+        <div class="seg" id="seg-appearance">
+          <button type="button" data-act="appearance" data-mode="auto">Auto</button>
+          <button type="button" data-act="appearance" data-mode="light">Light</button>
+          <button type="button" data-act="appearance" data-mode="dark">Dark</button>
+        </div>
+      </div>
+      <span class="studio-key" id="studio-key">?variant=strip</span>
+      <p class="studio-note">
+        Static mockup of a Mac window. Invented household, categories and amounts. Nothing is saved
+        and no number is real.
+      </p>
+    </header>
+
+    <div class="frame">
+      <main class="window" id="window" data-amounts="on">
+        <div class="titlebar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <button
+            class="icon-btn"
+            type="button"
+            data-act="sidebar"
+            aria-label="Show or hide the sidebar"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1.4" y="2.6" width="13.2" height="10.8" rx="2" />
+              <line x1="6.2" y1="2.6" x2="6.2" y2="13.4" />
+            </svg>
+          </button>
+          <span class="win-title" id="win-title">INAB — Plan</span>
+          <button
+            class="icon-btn"
+            type="button"
+            data-act="panel"
+            id="btn-panel"
+            aria-label="Show or hide the panel"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1.4" y="2.6" width="13.2" height="10.8" rx="2" />
+              <line x1="10.4" y1="2.6" x2="10.4" y2="13.4" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="panes">
+          <nav class="sidebar" id="sidebar" aria-label="Places"></nav>
+          <section class="center" aria-label="Plan">
+            <header class="pane-head" id="pane-head"></header>
+            <div class="ribbon">
+              <span class="soon">Soon</span>
+              <strong>The Plan is not built yet.</strong>
+              <span>Every amount here is a sample, not a household figure.</span>
+              <span class="sp"></span>
+              <button type="button" data-act="amounts" id="btn-amounts">Hide sample amounts</button>
+            </div>
+            <div id="decs-slot"></div>
+            <div class="pane-body" id="pane-body"></div>
+            <footer class="pane-foot" id="pane-foot"></footer>
+          </section>
+          <aside class="inspector" id="inspector" aria-label="Panel"></aside>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const LAYOUTS = ["strip", "panel"];
+      window.STUDIO_LAYOUTS = LAYOUTS;
+
+      const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+      const money = (cents) => USD.format(cents / 100);
+      const signClass = (cents) => (cents < 0 ? "neg" : cents > 0 ? "pos" : "muted");
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+
+      const MONTH_NAMES = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      const PLAN_MONTH = 10;
+
+      /* ---------------- the one set of numbers ---------------- */
+
+      const ACCOUNTS = [
+        { name: "Everyday Checking", cls: "cash", balance: 485172 },
+        { name: "Joint Savings", cls: "cash", balance: 925000 },
+        { name: "Pocket Cash", cls: "cash", balance: 8625 },
+        { name: "Blue Card", cls: "credit", balance: -39264 },
+        { name: "Travel Card", cls: "credit", balance: -196365 },
+      ];
+      const TRACKING = ["Retirement Fund", "Mortgage", "Second Car"];
+      const CLASS_GROUP = { cash: "Cash", credit: "Credit" };
+
+      const START = [
+        { group: "Bills", name: "Housing", carried: 0, assigned: 185000, activity: -185000 },
+        { group: "Bills", name: "Water and power", carried: 0, assigned: 14000, activity: -12840 },
+        { group: "Bills", name: "Phone", carried: 0, assigned: 8500, activity: -8500 },
+        { group: "Bills", name: "Insurance", carried: 0, assigned: 22000, activity: 0 },
+        { group: "Everyday", name: "Groceries", carried: 0, assigned: 65000, activity: -52124 },
+        { group: "Everyday", name: "Transport", carried: 0, assigned: 18000, activity: -14810 },
+        { group: "Everyday", name: "Eating out", carried: 0, assigned: 4000, activity: -5720 },
+        { group: "Everyday", name: "Household", carried: 2500, assigned: 12000, activity: -11052 },
+        { group: "Everyday", name: "Health", carried: 0, assigned: 10000, activity: -4500 },
+        { group: "Set aside", name: "Car repairs", carried: 42000, assigned: 7500, activity: 0 },
+        { group: "Set aside", name: "Gifts", carried: 6000, assigned: 5000, activity: 0 },
+        { group: "Set aside", name: "Travel", carried: 120000, assigned: 20000, activity: 0 },
+        {
+          group: "Credit card payments",
+          name: "Blue Card",
+          carried: 30000,
+          assigned: 9264,
+          activity: 0,
+        },
+        {
+          group: "Credit card payments",
+          name: "Travel Card",
+          carried: 160000,
+          assigned: 0,
+          activity: 0,
+        },
+      ];
+      const GROUPS = ["Bills", "Everyday", "Set aside", "Credit card payments"];
+
+      let CATS = START.map((c) => Object.assign({}, c));
+
+      const avail = (c) => c.carried + c.assigned + c.activity;
+      const catBy = (name) => CATS.find((c) => c.name === name);
+      const sum = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
+      const cashTotal = () =>
+        sum(
+          ACCOUNTS.filter((a) => a.cls === "cash"),
+          (a) => a.balance,
+        );
+      const classTotal = (cls) =>
+        sum(
+          ACCOUNTS.filter((a) => a.cls === cls),
+          (a) => a.balance,
+        );
+      const availTotal = () => sum(CATS, avail);
+      const readyToAssign = () => cashTotal() - availTotal();
+      const cardBalance = (name) => ACCOUNTS.find((a) => a.name === name).balance;
+
+      /* ---------------- state ---------------- */
+
+      const state = {
+        variant: "strip",
+        appearance: "auto",
+        amounts: true,
+        month: PLAN_MONTH,
+        sidebar: true,
+        panel: true,
+        panelDismissed: false,
+        selCat: 0,
+        decisionId: null,
+        panelView: "decisions",
+        form: null,
+        noted: {},
+      };
+
+      const amt = (cents) => (state.amounts ? money(cents) : "—");
+      const onPlanMonth = () => state.month === PLAN_MONTH;
+
+      /* ---------------- decisions, derived every render ---------------- */
+
+      function decisions() {
+        const out = [];
+        if (!onPlanMonth()) return out;
+        const ready = readyToAssign();
+        if (ready !== 0) {
+          out.push({
+            id: "ready",
+            kind: "invite",
+            tag: "Ready to Assign",
+            amount: ready,
+            line:
+              ready > 0
+                ? "This money has no job yet. Most of it sits in Joint Savings."
+                : "The month is over assigned. Take money back from a category.",
+            action: "assign",
+            verb: "Assign it",
+          });
+        }
+        CATS.forEach((c) => {
+          if (avail(c) < 0) {
+            out.push({
+              id: "over:" + c.name,
+              kind: "over",
+              tag: c.name + " is overspent",
+              amount: avail(c),
+              line: "Cover it with money from a category that has some.",
+              action: "cover",
+              verb: "Cover it",
+              cat: c.name,
+            });
+          }
+        });
+        ACCOUNTS.filter((a) => a.cls === "credit").forEach((card) => {
+          const reserve = avail(catBy(card.name));
+          const difference = reserve + card.balance;
+          if (difference < 0 && !state.noted[card.name]) {
+            out.push({
+              id: "card:" + card.name,
+              kind: "unsettled",
+              tag: card.name + " reserve is short",
+              amount: difference,
+              line:
+                "The reserve is " +
+                amt(reserve) +
+                " and the card balance is " +
+                amt(card.balance) +
+                ". The difference came in with the migration.",
+              action: "note",
+              verb: "Note it and move on",
+              card: card.name,
+            });
+          }
+        });
+        return out;
+      }
+
+      function currentDecisions() {
+        const list = decisions();
+        if (!list.length) {
+          state.decisionId = null;
+        } else if (!list.some((d) => d.id === state.decisionId)) {
+          state.decisionId = list[0].id;
+        }
+        return list;
+      }
+
+      /* ---------------- settling a decision ---------------- */
+
+      function parseAmount(text) {
+        const value = Number(String(text).replace(/[^0-9.\-]/g, ""));
+        if (!isFinite(value)) return 0;
+        return Math.round(value * 100);
+      }
+
+      function openForm(decision) {
+        if (!decision) return;
+        if (decision.action === "note") {
+          state.noted[decision.card] = true;
+          state.form = null;
+          render();
+          return;
+        }
+        if (decision.action === "assign") {
+          state.form = {
+            kind: "assign",
+            decision: decision.id,
+            target: "Travel",
+            amount: readyToAssign(),
+          };
+        } else {
+          const short = -avail(catBy(decision.cat));
+          state.form = {
+            kind: "cover",
+            decision: decision.id,
+            cat: decision.cat,
+            source: donors(decision.cat, short)[0] || "",
+            amount: short,
+          };
+        }
+        render();
+      }
+
+      function donors(exclude, least) {
+        return CATS.filter((c) => c.name !== exclude && avail(c) >= (least || 1)).map(
+          (c) => c.name,
+        );
+      }
+
+      function submitForm() {
+        const form = state.form;
+        if (!form) return;
+        const field = document.getElementById("f-amount");
+        const pick = document.getElementById("f-target");
+        const cents = field ? parseAmount(field.value) : form.amount;
+        const choice = pick ? pick.value : "";
+        if (cents <= 0 || !choice) {
+          state.form = null;
+          render();
+          return;
+        }
+        if (form.kind === "assign") {
+          catBy(choice).assigned += cents;
+        } else if (form.kind === "move") {
+          catBy(choice).assigned += cents;
+          catBy(form.from).assigned -= cents;
+        } else {
+          catBy(form.cat).assigned += cents;
+          catBy(choice).assigned -= cents;
+        }
+        state.form = null;
+        render();
+      }
+
+      function moveFromSelected() {
+        if (!onPlanMonth()) return;
+        const from = CATS[state.selCat];
+        if (!from) return;
+        state.form = {
+          kind: "move",
+          decision: null,
+          from: from.name,
+          target: donors(from.name, 0)[0] || "",
+          amount: Math.max(avail(from), 0),
+        };
+        state.panel = true;
+        state.panelDismissed = false;
+        state.panelView = "category";
+        render();
+      }
+
+      function settleEverything() {
+        CATS = START.map((c) => Object.assign({}, c));
+        state.noted = {};
+        catBy("Travel").assigned += readyToAssign();
+        const short = -avail(catBy("Eating out"));
+        catBy("Eating out").assigned += short;
+        catBy("Groceries").assigned -= short;
+        ACCOUNTS.filter((a) => a.cls === "credit").forEach((card) => {
+          if (avail(catBy(card.name)) + card.balance < 0) state.noted[card.name] = true;
+        });
+        state.form = null;
+        render();
+      }
+
+      function resetSample() {
+        CATS = START.map((c) => Object.assign({}, c));
+        state.noted = {};
+        state.form = null;
+        render();
+      }
+
+      /* ---------------- keyboard ---------------- */
+
+      document.addEventListener("keydown", (event) => {
+        const tag = (event.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "select" || event.metaKey || event.ctrlKey) return;
+        const key = event.key;
+        if (key === "ArrowDown" || key === "ArrowUp") {
+          event.preventDefault();
+          if (!onPlanMonth()) return;
+          const step = key === "ArrowDown" ? 1 : -1;
+          const next = state.selCat + step;
+          if (next < 0 || next >= CATS.length) return;
+          state.selCat = next;
+          state.panelView = "category";
+          if (!state.panelDismissed) state.panel = true;
+          render();
+          return;
+        }
+        if (key === "Enter") {
+          event.preventDefault();
+          state.panelDismissed = false;
+          state.panel = true;
+          render();
+          return;
+        }
+        if (key === "Escape") {
+          if (state.form) {
+            state.form = null;
+          } else {
+            state.panel = false;
+            state.panelDismissed = true;
+          }
+          render();
+          return;
+        }
+        if (key === "[" || key === "]") {
+          event.preventDefault();
+          const next = state.month + (key === "]" ? 1 : -1);
+          if (next < 0 || next > 11) return;
+          state.month = next;
+          state.form = null;
+          render();
+          return;
+        }
+        const lower = key.toLowerCase();
+        if (lower === "d") {
+          event.preventDefault();
+          const list = currentDecisions();
+          if (!list.length) return;
+          const at = list.findIndex((d) => d.id === state.decisionId);
+          state.decisionId = list[(at + 1) % list.length].id;
+          state.form = null;
+          if (state.variant === "panel") {
+            state.panel = true;
+            state.panelDismissed = false;
+            state.panelView = "decisions";
+          }
+          render();
+          return;
+        }
+        if (lower === "a") {
+          event.preventDefault();
+          const list = currentDecisions();
+          openForm(list.find((d) => d.id === state.decisionId));
+          return;
+        }
+        if (lower === "m") {
+          event.preventDefault();
+          moveFromSelected();
+        }
+      });
+
+      /* ---------------- sidebar ---------------- */
+
+      function renderSidebar() {
+        const out = ['<div style="height:4px"></div>'];
+        out.push(
+          '<button class="src" type="button" aria-current="true">' +
+            '<span class="src-main"><span class="src-name">Plan</span></span></button>',
+        );
+        out.push(
+          '<button class="src" type="button" aria-current="false">' +
+            '<span class="src-main"><span class="src-name">All accounts</span></span></button>',
+        );
+        ["cash", "credit"].forEach((cls) => {
+          out.push(
+            '<div class="src-head"><span>' +
+              CLASS_GROUP[cls] +
+              '</span><span class="num">' +
+              amt(classTotal(cls)) +
+              "</span></div>",
+          );
+          ACCOUNTS.filter((a) => a.cls === cls).forEach((a) => {
+            out.push(
+              '<button class="src indent" type="button" aria-current="false">' +
+                '<span class="src-main"><span class="src-name">' +
+                esc(a.name) +
+                '</span></span><span class="src-amt num">' +
+                amt(a.balance) +
+                "</span></button>",
+            );
+          });
+        });
+        out.push('<div class="src-head"><span>Tracking</span></div>');
+        TRACKING.forEach((name) => {
+          out.push(
+            '<button class="src indent" type="button" aria-current="false">' +
+              '<span class="src-main"><span class="src-name">' +
+              esc(name) +
+              '</span><span class="src-sub">Outside the Plan</span></span></button>',
+          );
+        });
+        out.push('<div class="src-head">Work</div>');
+        out.push(
+          '<button class="src" type="button" aria-current="false">' +
+            '<span class="src-main"><span class="src-name">Review</span></span></button>',
+        );
+        out.push(
+          '<button class="src soon" type="button" aria-current="false">' +
+            '<span class="src-main"><span class="src-name">Weekly review</span></span>' +
+            '<span class="pill">Soon</span></button>',
+        );
+        out.push(
+          '<button class="src" type="button" aria-current="false">' +
+            '<span class="src-main"><span class="src-name">Setup</span></span></button>',
+        );
+        document.getElementById("sidebar").innerHTML = out.join("");
+      }
+
+      /* ---------------- decisions markup ---------------- */
+
+      function formMarkup(form) {
+        if (!form) return "";
+        if (form.kind === "assign") {
+          const choices = CATS.map((c) => c.name);
+          return (
+            '<div class="form"><span>Assign</span>' +
+            '<input id="f-amount" value="' +
+            (form.amount / 100).toFixed(2) +
+            '" aria-label="Amount to assign" />' +
+            "<span>to</span>" +
+            select(choices, form.target) +
+            '<button class="btn primary small" type="button" data-act="form-ok">Assign</button>' +
+            '<button class="btn small" type="button" data-act="form-cancel">Cancel</button></div>'
+          );
+        }
+        if (form.kind === "cover") {
+          const choices = donors(form.cat, form.amount);
+          if (!choices.length) {
+            return '<p class="dec-note">No category holds enough to cover this. Assign money first.</p>';
+          }
+          return (
+            '<div class="form"><span>Cover</span>' +
+            '<input id="f-amount" value="' +
+            (form.amount / 100).toFixed(2) +
+            '" aria-label="Amount to cover" />' +
+            "<span>from</span>" +
+            select(choices, form.source) +
+            '<button class="btn primary small" type="button" data-act="form-ok">Cover</button>' +
+            '<button class="btn small" type="button" data-act="form-cancel">Cancel</button></div>'
+          );
+        }
+        const choices = CATS.filter((c) => c.name !== form.from).map((c) => c.name);
+        return (
+          '<div class="form"><span>Move</span>' +
+          '<input id="f-amount" value="' +
+          (form.amount / 100).toFixed(2) +
+          '" aria-label="Amount to move" />' +
+          "<span>to</span>" +
+          select(choices, form.target) +
+          '<button class="btn primary small" type="button" data-act="form-ok">Move</button>' +
+          '<button class="btn small" type="button" data-act="form-cancel">Cancel</button></div>'
+        );
+      }
+
+      function select(choices, current) {
+        return (
+          '<select id="f-target" aria-label="Category">' +
+          choices
+            .map(
+              (name) =>
+                '<option value="' +
+                esc(name) +
+                '"' +
+                (name === current ? " selected" : "") +
+                ">" +
+                esc(name) +
+                "</option>",
+            )
+            .join("") +
+          "</select>"
+        );
+      }
+
+      function decisionCard(decision, compact) {
+        const chosen = decision.id === state.decisionId;
+        if (compact && !chosen) {
+          return (
+            '<article class="dec compact ' +
+            decision.kind +
+            '" data-act="choose" data-id="' +
+            decision.id +
+            '" aria-current="false"><span class="dec-tag">' +
+            esc(decision.tag) +
+            '</span><span class="dec-amt num ' +
+            signClass(decision.amount) +
+            '">' +
+            amt(decision.amount) +
+            '</span><button class="btn small" type="button" data-act="settle" data-id="' +
+            decision.id +
+            '">' +
+            decision.verb +
+            "</button></article>"
+          );
+        }
+        const form = state.form && state.form.decision === decision.id ? state.form : null;
+        const body = form
+          ? formMarkup(form)
+          : '<div class="dec-acts"><button class="btn ' +
+            (decision.kind === "unsettled" ? "" : "primary ") +
+            'small" type="button" data-act="settle" data-id="' +
+            decision.id +
+            '">' +
+            decision.verb +
+            "</button>" +
+            '<span class="muted" style="font-size:11px">' +
+            (chosen ? "Press A" : "Press D to choose") +
+            "</span></div>";
+        const unsettledNote =
+          decision.kind === "unsettled"
+            ? '<p class="dec-note">The rule that moves money into a card payment category is not settled, so INAB offers no fix here. Noting it changes no amount.</p>'
+            : "";
+        return (
+          '<article class="dec ' +
+          decision.kind +
+          '" data-act="choose" data-id="' +
+          decision.id +
+          '" aria-current="' +
+          chosen +
+          '">' +
+          '<div class="dec-top"><span class="dec-tag">' +
+          esc(decision.tag) +
+          '</span><span class="dec-amt num ' +
+          signClass(decision.amount) +
+          '">' +
+          amt(decision.amount) +
+          "</span></div>" +
+          '<p class="dec-line">' +
+          decision.line +
+          "</p>" +
+          unsettledNote +
+          body +
+          "</article>"
+        );
+      }
+
+      function decisionsMarkup(asRow) {
+        const list = currentDecisions();
+        if (!onPlanMonth()) {
+          return '<p class="decs-clear">Decisions are shown for the month that holds the Plan.</p>';
+        }
+        if (!list.length) {
+          return (
+            '<div class="decs-clear"><strong>Nothing needs a decision.</strong> ' +
+            "Every category is covered and every dollar has a job. The month is here to read, " +
+            "and the table below holds the whole of it.</div>"
+          );
+        }
+        return (
+          '<div class="decs' +
+          (asRow ? " row" : "") +
+          '">' +
+          list.map((d) => decisionCard(d, asRow)).join("") +
+          "</div>"
+        );
+      }
+
+      /* ---------------- the table ---------------- */
+
+      function tableMarkup() {
+        if (!onPlanMonth()) {
+          return (
+            '<p class="quiet-month">' +
+            MONTH_NAMES[state.month] +
+            " 2026 holds no sample amounts in this prototype. " +
+            "The Plan carries sample amounts for November 2026 only.</p>"
+          );
+        }
+        const rows = [];
+        GROUPS.forEach((group) => {
+          const list = CATS.filter((c) => c.group === group);
+          rows.push(
+            '<tr class="group"><td>' +
+              esc(group) +
+              '</td><td class="c-carry right num">' +
+              amt(sum(list, (c) => c.carried)) +
+              '</td><td class="c-assign right num">' +
+              amt(sum(list, (c) => c.assigned)) +
+              '</td><td class="c-act right num">' +
+              amt(sum(list, (c) => c.activity)) +
+              '</td><td class="c-avail right num">' +
+              amt(sum(list, avail)) +
+              "</td></tr>",
+          );
+          list.forEach((c) => {
+            const index = CATS.indexOf(c);
+            const available = avail(c);
+            const chip =
+              '<span class="avail-chip ' +
+              (available < 0 ? "neg" : available === 0 ? "zero" : "") +
+              ' num">' +
+              amt(available) +
+              "</span>";
+            rows.push(
+              '<tr class="row ' +
+                (available < 0 ? "flag" : "") +
+                '" data-act="pick" data-index="' +
+                index +
+                '" aria-selected="' +
+                (state.selCat === index) +
+                '">' +
+                '<td class="clip">' +
+                esc(c.name) +
+                '</td><td class="c-carry right num muted">' +
+                amt(c.carried) +
+                '</td><td class="c-assign right num">' +
+                amt(c.assigned) +
+                '</td><td class="c-act right num muted">' +
+                amt(c.activity) +
+                '</td><td class="c-avail right">' +
+                chip +
+                "</td></tr>",
+            );
+          });
+        });
+        return (
+          '<table class="grid"><thead><tr><th>Category</th>' +
+          '<th class="c-carry right">Carried</th><th class="c-assign right">Assigned</th>' +
+          '<th class="c-act right">Activity</th><th class="c-avail right">Available</th>' +
+          "</tr></thead><tbody>" +
+          rows.join("") +
+          "</tbody></table>"
+        );
+      }
+
+      /* ---------------- panel ---------------- */
+
+      function categoryPanel() {
+        const c = CATS[state.selCat];
+        const available = avail(c);
+        const form = state.form && state.form.kind === "move" ? state.form : null;
+        const card = ACCOUNTS.find((a) => a.name === c.name && a.cls === "credit");
+        const cardBlock = card
+          ? '<div class="insp-group"><h3>Against the card</h3>' +
+            '<dl class="kv"><dt>Account balance</dt><dd class="num ' +
+            signClass(card.balance) +
+            '">' +
+            amt(card.balance) +
+            "</dd></dl>" +
+            '<dl class="kv"><dt>Difference</dt><dd class="num ' +
+            signClass(available + card.balance) +
+            '">' +
+            amt(available + card.balance) +
+            "</dd></dl>" +
+            '<p class="note warn">The rule that moves money into a card payment category is not ' +
+            "settled. INAB shows the difference and leaves it alone.</p></div>"
+          : "";
+        return {
+          title: c.name,
+          subtitle: c.group + " · " + MONTH_NAMES[state.month] + " 2026",
+          body:
+            '<div class="insp-group">' +
+            '<dl class="kv big"><dt>Category Available</dt><dd class="num ' +
+            signClass(available) +
+            '">' +
+            amt(available) +
+            "</dd></dl><div class='rule'></div>" +
+            '<dl class="kv"><dt>Carried</dt><dd class="num">' +
+            amt(c.carried) +
+            "</dd></dl>" +
+            '<dl class="kv"><dt>Assigned</dt><dd class="num">' +
+            amt(c.assigned) +
+            "</dd></dl>" +
+            '<dl class="kv"><dt>Activity</dt><dd class="num ' +
+            signClass(c.activity) +
+            '">' +
+            amt(c.activity) +
+            "</dd></dl></div>" +
+            cardBlock +
+            '<div class="insp-group"><h3>Move money</h3>' +
+            (form
+              ? formMarkup(form)
+              : '<button class="btn wide" type="button" data-act="move">Move money out of this category</button>') +
+            "</div>" +
+            (state.variant === "panel"
+              ? '<button class="btn wide" type="button" data-act="show-decisions">Back to decisions</button>'
+              : ""),
+        };
+      }
+
+      function decisionsPanel() {
+        const list = currentDecisions();
+        return {
+          title: "Decisions",
+          subtitle: list.length
+            ? list.length + (list.length === 1 ? " waiting" : " waiting") + " in this month"
+            : "Nothing is waiting",
+          body:
+            '<div class="insp-group">' +
+            decisionsMarkup(false) +
+            "</div>" +
+            '<div class="insp-group"><h3>Ready to Assign</h3>' +
+            '<dl class="kv big"><dt>' +
+            MONTH_NAMES[state.month] +
+            '</dt><dd class="num ' +
+            signClass(readyToAssign()) +
+            '">' +
+            amt(readyToAssign()) +
+            "</dd></dl>" +
+            '<p class="note">Cash accounts hold ' +
+            amt(cashTotal()) +
+            ". Categories hold " +
+            amt(availTotal()) +
+            ". The rest is waiting.</p></div>",
+        };
+      }
+
+      /* ---------------- render ---------------- */
+
+      function render() {
+        const windowEl = document.getElementById("window");
+        windowEl.classList.toggle("no-sidebar", !state.sidebar);
+        windowEl.classList.toggle("no-inspector", !state.panel);
+        windowEl.dataset.amounts = state.amounts ? "on" : "off";
+
+        const list = currentDecisions();
+        renderSidebar();
+
+        document.getElementById("pane-head").innerHTML =
+          '<div class="head-main"><h1>Plan</h1><p>' +
+          (onPlanMonth()
+            ? list.length
+              ? list.length === 1
+                ? "One decision waits in this month."
+                : list.length + " decisions wait in this month."
+              : "Nothing waits in this month."
+            : "No sample amounts in this month.") +
+          "</p></div>" +
+          '<div class="head-acts"><div class="month">' +
+          '<button type="button" data-act="month" data-step="-1" aria-label="Earlier month"' +
+          (state.month === 0 ? " disabled" : "") +
+          ">&#8249;</button>" +
+          '<span class="month-name">' +
+          MONTH_NAMES[state.month] +
+          " 2026</span>" +
+          '<button type="button" data-act="month" data-step="1" aria-label="Later month"' +
+          (state.month === 11 ? " disabled" : "") +
+          ">&#8250;</button></div></div>";
+
+        const slot = document.getElementById("decs-slot");
+        if (state.variant === "strip") {
+          slot.className = "decs-wrap";
+          slot.innerHTML =
+            '<div class="decs-head"><h2>Needs a decision</h2><span class="count">' +
+            (onPlanMonth() ? (list.length ? list.length + " waiting" : "none waiting") : "—") +
+            "</span></div>" +
+            decisionsMarkup(true);
+        } else if (!state.panel && onPlanMonth() && list.length) {
+          slot.className = "decbar";
+          slot.innerHTML =
+            "<span>" +
+            list.length +
+            (list.length === 1 ? " decision waits" : " decisions wait") +
+            " in the panel.</span>" +
+            '<button class="btn small" type="button" data-act="show-decisions">Show the panel</button>';
+        } else {
+          slot.className = "";
+          slot.innerHTML = "";
+        }
+
+        document.getElementById("pane-body").innerHTML = tableMarkup();
+
+        const ready = readyToAssign();
+        document.getElementById("pane-foot").innerHTML =
+          '<div class="foot-stat lead"><span>Ready to Assign</span><b class="num ' +
+          signClass(ready) +
+          '">' +
+          amt(ready) +
+          "</b></div>" +
+          '<div class="foot-stat"><span>Assigned</span><b class="num">' +
+          amt(sum(CATS, (c) => c.assigned)) +
+          "</b></div>" +
+          '<div class="foot-stat"><span>Activity</span><b class="num ' +
+          signClass(sum(CATS, (c) => c.activity)) +
+          '">' +
+          amt(sum(CATS, (c) => c.activity)) +
+          "</b></div>" +
+          '<div class="foot-stat"><span>Category Available</span><b class="num">' +
+          amt(availTotal()) +
+          "</b></div>" +
+          '<div class="keys"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> Move</span>' +
+          "<span><kbd>D</kbd> Next decision</span><span><kbd>A</kbd> Settle it</span>" +
+          "<span><kbd>M</kbd> Move money</span>" +
+          "<span><kbd>[</kbd><kbd>]</kbd> Change month</span>" +
+          "<span><kbd>&#8626;</kbd> Show panel</span><span><kbd>esc</kbd> Hide panel</span></div>";
+
+        const view =
+          state.variant === "panel" && state.panelView === "decisions"
+            ? decisionsPanel()
+            : categoryPanel();
+        document.getElementById("inspector").innerHTML =
+          '<div class="insp-head"><div class="head-main"><h2>' +
+          esc(view.title) +
+          "</h2><p>" +
+          esc(view.subtitle) +
+          "</p></div>" +
+          '<button class="icon-btn" type="button" data-act="panel" aria-label="Hide the panel">' +
+          '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">' +
+          '<line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg></button></div>' +
+          '<div class="insp-body">' +
+          view.body +
+          "</div>";
+
+        document.getElementById("win-title").textContent =
+          "INAB — Plan · " + MONTH_NAMES[state.month] + " 2026";
+        document.getElementById("btn-panel").setAttribute("aria-pressed", String(state.panel));
+        document.getElementById("btn-amounts").textContent = state.amounts
+          ? "Hide sample amounts"
+          : "Show sample amounts";
+        document.querySelectorAll("#seg-variant button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.variant === state.variant));
+        });
+        document.querySelectorAll("#seg-stage button").forEach((b) => {
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.stage === (list.length ? "waiting" : "settled")),
+          );
+        });
+        document.querySelectorAll("#seg-appearance button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.mode === state.appearance));
+        });
+        document.getElementById("studio-key").textContent = "?variant=" + state.variant;
+
+        const field = document.getElementById("f-amount");
+        if (field) {
+          field.focus();
+          field.select();
+          field.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") submitForm();
+            if (event.key === "Escape") {
+              state.form = null;
+              render();
+            }
+          });
+        }
+      }
+
+      function setVariant(next) {
+        if (!LAYOUTS.includes(next)) return;
+        state.variant = next;
+        state.panelView = next === "panel" ? "decisions" : "category";
+        state.panel = true;
+        state.panelDismissed = false;
+        state.form = null;
+        try {
+          const url = new URL(location.href);
+          url.searchParams.set("variant", next);
+          history.replaceState(null, "", url);
+        } catch (error) {
+          void error;
+        }
+        render();
+      }
+
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-act]");
+        if (!target) return;
+        const act = target.dataset.act;
+        if (act === "variant") {
+          setVariant(target.dataset.variant);
+          return;
+        }
+        if (act === "stage") {
+          if (target.dataset.stage === "settled") settleEverything();
+          else resetSample();
+          return;
+        }
+        if (act === "appearance") {
+          state.appearance = target.dataset.mode;
+          if (state.appearance === "auto")
+            document.documentElement.removeAttribute("data-appearance");
+          else document.documentElement.setAttribute("data-appearance", state.appearance);
+          render();
+          return;
+        }
+        if (act === "amounts") {
+          state.amounts = !state.amounts;
+          render();
+          return;
+        }
+        if (act === "sidebar") {
+          state.sidebar = !state.sidebar;
+          render();
+          return;
+        }
+        if (act === "panel") {
+          state.panel = !state.panel;
+          state.panelDismissed = !state.panel;
+          render();
+          return;
+        }
+        if (act === "show-decisions") {
+          state.panel = true;
+          state.panelDismissed = false;
+          state.panelView = "decisions";
+          render();
+          return;
+        }
+        if (act === "month") {
+          const next = state.month + Number(target.dataset.step);
+          if (next < 0 || next > 11) return;
+          state.month = next;
+          state.form = null;
+          render();
+          return;
+        }
+        if (act === "pick") {
+          state.selCat = Number(target.dataset.index);
+          state.panelView = "category";
+          state.panel = true;
+          state.panelDismissed = false;
+          render();
+          return;
+        }
+        if (act === "choose") {
+          state.decisionId = target.dataset.id;
+          state.form = null;
+          render();
+          return;
+        }
+        if (act === "settle") {
+          state.decisionId = target.dataset.id;
+          openForm(currentDecisions().find((d) => d.id === target.dataset.id));
+          return;
+        }
+        if (act === "move") {
+          moveFromSelected();
+          return;
+        }
+        if (act === "form-ok") {
+          submitForm();
+          return;
+        }
+        if (act === "form-cancel") {
+          state.form = null;
+          render();
+        }
+      });
+
+      (function start() {
+        const requested = new URLSearchParams(location.search).get("variant");
+        state.variant = LAYOUTS.includes(requested) ? requested : LAYOUTS[0];
+        state.panelView = state.variant === "panel" ? "decisions" : "category";
+        render();
+      })();
+    </script>
+  </body>
+</html>

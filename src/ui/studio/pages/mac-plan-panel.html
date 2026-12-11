@@ -1,0 +1,3189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="layouts" content="queue-middle,queue-panel" />
+    <title>INAB — answers beside the month</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #d8d8de;
+        --bg: #ffffff;
+        --bg-sidebar: #eceaf0;
+        --bg-sidebar-2: #e6e4ec;
+        --bg-inspector: #f7f7fa;
+        --bg-bar: #f4f4f7;
+        --bg-head: #fbfbfd;
+        --bg-chip: rgba(0, 0, 0, 0.06);
+        --bg-soon: rgba(0, 0, 0, 0.05);
+        --text: #1d1d20;
+        --dim: #6b6b73;
+        --faint: #9a9aa3;
+        --line: rgba(0, 0, 0, 0.1);
+        --line-2: rgba(0, 0, 0, 0.16);
+        --accent: #0a62c9;
+        --accent-soft: rgba(10, 98, 201, 0.12);
+        --on-accent: #ffffff;
+        --hover: rgba(0, 0, 0, 0.045);
+        --neg: #b02a20;
+        --pos: #16723a;
+        --warn: #8a5900;
+        --warn-bg: rgba(216, 160, 0, 0.14);
+        --ok-bg: rgba(22, 114, 58, 0.12);
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.16);
+        --sidebar-w: 208px;
+        --inspector-w: 284px;
+        --rail-w: 42px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-appearance="light"]) {
+          --page: #131316;
+          --bg: #1d1d20;
+          --bg-sidebar: #232328;
+          --bg-sidebar-2: #1f1f24;
+          --bg-inspector: #232328;
+          --bg-bar: #2a2a30;
+          --bg-head: #232328;
+          --bg-chip: rgba(255, 255, 255, 0.09);
+          --bg-soon: rgba(255, 255, 255, 0.07);
+          --text: #f2f2f5;
+          --dim: #a0a0a9;
+          --faint: #75757e;
+          --line: rgba(255, 255, 255, 0.11);
+          --line-2: rgba(255, 255, 255, 0.18);
+          --accent: #2f7fe8;
+          --accent-soft: rgba(47, 127, 232, 0.2);
+          --on-accent: #ffffff;
+          --hover: rgba(255, 255, 255, 0.06);
+          --neg: #f0796c;
+          --pos: #5ed08a;
+          --warn: #e8bd5a;
+          --warn-bg: rgba(232, 189, 90, 0.16);
+          --ok-bg: rgba(94, 208, 138, 0.14);
+          --shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+      }
+      :root[data-appearance="dark"] {
+        --page: #131316;
+        --bg: #1d1d20;
+        --bg-sidebar: #232328;
+        --bg-sidebar-2: #1f1f24;
+        --bg-inspector: #232328;
+        --bg-bar: #2a2a30;
+        --bg-head: #232328;
+        --bg-chip: rgba(255, 255, 255, 0.09);
+        --bg-soon: rgba(255, 255, 255, 0.07);
+        --text: #f2f2f5;
+        --dim: #a0a0a9;
+        --faint: #75757e;
+        --line: rgba(255, 255, 255, 0.11);
+        --line-2: rgba(255, 255, 255, 0.18);
+        --accent: #2f7fe8;
+        --accent-soft: rgba(47, 127, 232, 0.2);
+        --on-accent: #ffffff;
+        --hover: rgba(255, 255, 255, 0.06);
+        --neg: #f0796c;
+        --pos: #5ed08a;
+        --warn: #e8bd5a;
+        --warn-bg: rgba(232, 189, 90, 0.16);
+        --ok-bg: rgba(94, 208, 138, 0.14);
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font:
+          13px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Text",
+          "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .neg {
+        color: var(--neg);
+      }
+      .pos {
+        color: var(--pos);
+      }
+      .muted {
+        color: var(--dim);
+      }
+      .right {
+        text-align: right;
+      }
+
+      /* ---------- sample amounts (prototype only) ---------- */
+      .ph::after {
+        content: attr(data-v);
+      }
+      :root[data-samples="off"] .ph::after {
+        content: "—";
+        color: var(--faint);
+      }
+      :root[data-samples="off"] .neg,
+      :root[data-samples="off"] .pos {
+        color: var(--faint);
+      }
+      :root[data-samples="off"] .rta {
+        background: var(--bg-head);
+      }
+      :root[data-samples="off"] .rta-value {
+        color: var(--dim);
+      }
+      :root[data-samples="off"] .rta-acts {
+        display: none;
+      }
+      :root[data-samples="off"] .avail-chip {
+        background: transparent;
+        color: var(--faint);
+      }
+      :root[data-samples="off"] .ans.money,
+      :root[data-samples="off"] .ans.over,
+      :root[data-samples="off"] .ans.card,
+      :root[data-samples="off"] .ans.rule {
+        border-left-color: var(--faint);
+      }
+
+      /* ---------- studio bar (prototype only) ---------- */
+      .studio {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-bar);
+      }
+      .studio-tag {
+        font-size: 10px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--faint);
+        border: 1px solid var(--line-2);
+        border-radius: 4px;
+        padding: 2px 6px;
+      }
+      .studio-group {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .studio-group > span {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      .seg {
+        display: flex;
+        border: 1px solid var(--line-2);
+        border-radius: 7px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .seg button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .seg button + button {
+        border-left: 1px solid var(--line);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .studio-key {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--dim);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: nowrap;
+      }
+      .studio-note {
+        flex: 0 0 100%;
+        font-size: 11.5px;
+        color: var(--faint);
+        margin: 0;
+      }
+
+      /* ---------- window ---------- */
+      .frame {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        padding: 14px;
+      }
+      .window {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        border: 1px solid var(--line-2);
+        border-radius: 11px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .titlebar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 12px;
+        background: linear-gradient(var(--bg-head), var(--bg-bar));
+        border-bottom: 1px solid var(--line);
+      }
+      .lights {
+        display: flex;
+        gap: 7px;
+        margin-right: 4px;
+      }
+      .lights i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: block;
+      }
+      .lights i:nth-child(1) {
+        background: #ec6a5f;
+      }
+      .lights i:nth-child(2) {
+        background: #f4bf50;
+      }
+      .lights i:nth-child(3) {
+        background: #61c454;
+      }
+      .win-title {
+        flex: 1 1 auto;
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .icon-btn {
+        appearance: none;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        width: 26px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dim);
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+      .icon-btn:hover {
+        background: var(--hover);
+      }
+      .icon-btn[aria-pressed="true"] {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .icon-btn svg {
+        width: 15px;
+        height: 15px;
+        display: block;
+      }
+
+      .panes {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+      }
+
+      /* ---------- sidebar ---------- */
+      .sidebar {
+        flex: 0 0 var(--sidebar-w);
+        width: var(--sidebar-w);
+        background: linear-gradient(var(--bg-sidebar), var(--bg-sidebar-2));
+        border-right: 1px solid var(--line);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px 8px 16px;
+        transition:
+          flex-basis 0.2s ease,
+          width 0.2s ease,
+          opacity 0.16s ease;
+      }
+      .window.no-sidebar .sidebar {
+        flex-basis: 0;
+        width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        opacity: 0;
+        border-right: 0;
+      }
+      .src-head {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+        padding: 10px 8px 4px;
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .src-head .num {
+        font-size: 11px;
+        letter-spacing: 0;
+        text-transform: none;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      .src {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        color: var(--text);
+      }
+      .src:hover {
+        background: var(--hover);
+      }
+      .src[aria-current="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .src[aria-current="true"] .src-amt,
+      .src[aria-current="true"] .dot {
+        color: var(--on-accent);
+        opacity: 0.92;
+      }
+      .src-main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .src-name {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .src-amt {
+        flex: 0 0 auto;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .src.indent {
+        padding-left: 14px;
+      }
+      .src.soon,
+      .src.soon .src-name {
+        color: var(--faint);
+      }
+      .pill {
+        flex: 0 0 auto;
+        font-size: 9.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        background: var(--bg-soon);
+        color: var(--faint);
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex: 0 0 auto;
+        background: var(--faint);
+      }
+      .dot.cash {
+        background: #3a8fdb;
+      }
+      .dot.credit {
+        background: #c98a2e;
+      }
+
+      /* ---------- centre ---------- */
+      .center {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        container-type: inline-size;
+      }
+      .pane-head {
+        position: relative;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-head);
+      }
+      .pane-head h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .pane-head p {
+        margin: 1px 0 0;
+        font-size: 11.5px;
+        color: var(--dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .head-main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .head-acts {
+        flex: 0 0 auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: stretch;
+        border: 1px solid var(--line-2);
+        border-radius: 7px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .stepper button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 3px 8px;
+        cursor: pointer;
+        color: var(--dim);
+      }
+      .stepper button:hover {
+        background: var(--hover);
+      }
+      .stepper button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .stepper .month {
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        padding: 3px 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+        min-width: 116px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+      .stepper .month i {
+        font-style: normal;
+        font-size: 9px;
+        color: var(--dim);
+      }
+      .stepper .month[aria-expanded="true"] {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .now-btn {
+        appearance: none;
+        border: 1px solid var(--line-2);
+        border-radius: 7px;
+        background: var(--bg);
+        padding: 3px 9px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .now-btn:hover {
+        background: var(--hover);
+      }
+      .now-btn .nd {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: 0 0 auto;
+      }
+      .now-btn.here {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .now-btn .nlong {
+        display: inline;
+      }
+
+      /* ---------- month picker ---------- */
+      .picker {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 12px;
+        z-index: 30;
+        width: 246px;
+        background: var(--bg);
+        border: 1px solid var(--line-2);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 9px;
+      }
+      .picker-years {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .picker-years button {
+        appearance: none;
+        flex: 1 1 auto;
+        border: 1px solid var(--line-2);
+        border-radius: 6px;
+        background: var(--bg);
+        padding: 3px 0;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .picker-years button[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+      .picker-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+      .picker-grid button {
+        appearance: none;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: var(--bg-chip);
+        padding: 5px 0;
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+      .picker-grid button:hover {
+        background: var(--hover);
+      }
+      .picker-grid button[aria-current="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .picker-grid button.now {
+        border-color: var(--accent);
+      }
+      .picker-grid button:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+      .picker-foot {
+        margin: 8px 0 0;
+        font-size: 11px;
+        color: var(--faint);
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid var(--line-2);
+        border-radius: 6px;
+        background: var(--bg);
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--hover);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+      .btn.primary:hover {
+        filter: brightness(1.07);
+      }
+      .btn.wide {
+        width: 100%;
+        text-align: center;
+      }
+      .btn.small {
+        padding: 2px 8px;
+        font-size: 11.5px;
+      }
+      .pane-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+      }
+      .pane-foot {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 18px;
+        padding: 8px 16px;
+        border-top: 1px solid var(--line);
+        background: var(--bg-head);
+        font-size: 11.5px;
+      }
+      .foot-stat {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .foot-stat b {
+        font-weight: 600;
+      }
+      .foot-stat span {
+        color: var(--dim);
+      }
+      .keys {
+        flex: 1 0 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        align-items: center;
+        margin-top: 2px;
+        padding-top: 7px;
+        border-top: 1px solid var(--line);
+        color: var(--dim);
+      }
+      .keys span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      kbd {
+        display: inline-block;
+        min-width: 17px;
+        padding: 1px 4px;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        background: var(--bg-inspector);
+        font: inherit;
+        font-size: 10.5px;
+        text-align: center;
+        color: var(--dim);
+      }
+
+      /* ---------- not-built ribbon ---------- */
+      .ribbon {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+        padding: 7px 16px;
+        background: var(--warn-bg);
+        border-bottom: 1px solid var(--line);
+        font-size: 11.5px;
+        color: var(--warn);
+      }
+      .ribbon strong {
+        font-weight: 650;
+      }
+      .ribbon .soon {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        border: 1px solid currentColor;
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .ribbon .sp {
+        flex: 1 1 auto;
+      }
+      .ribbon button {
+        font-size: 11px;
+        padding: 2px 8px;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      /* ---------- Ready to Assign banner ---------- */
+      .rta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 8px 22px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--accent-soft);
+      }
+      .rta.over {
+        background: var(--warn-bg);
+      }
+      .rta-main {
+        min-width: 0;
+      }
+      .rta-label {
+        display: block;
+        font-size: 11px;
+        color: var(--dim);
+      }
+      .rta-value {
+        display: block;
+        font-size: 26px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        color: var(--accent);
+      }
+      .rta.over .rta-value {
+        color: var(--warn);
+      }
+      .rta-say {
+        flex: 1 1 190px;
+        min-width: 0;
+        font-size: 11.5px;
+        color: var(--dim);
+        padding-bottom: 3px;
+      }
+      .rta-acts {
+        flex: 0 0 auto;
+        display: flex;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+
+      /* ---------- the view toggle ---------- */
+      .viewbar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-head);
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .viewbar .sp {
+        flex: 1 1 auto;
+      }
+      .viewbar .seg button {
+        padding: 3px 9px;
+        font-size: 11.5px;
+      }
+      .viewbar .hint {
+        white-space: nowrap;
+      }
+
+      /* ---------- table ---------- */
+      table.grid {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      table.grid th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--bg-head);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--faint);
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      table.grid td {
+        padding: 5px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      td.clip {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cat-group {
+        display: block;
+        font-size: 10.5px;
+        color: var(--faint);
+      }
+      tr.row {
+        cursor: pointer;
+      }
+      tr.row:hover td {
+        background: var(--hover);
+      }
+      tr.row[aria-selected="true"] td {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      tr.row[aria-selected="true"] .neg,
+      tr.row[aria-selected="true"] .pos,
+      tr.row[aria-selected="true"] .muted,
+      tr.row[aria-selected="true"] .cat-group {
+        color: var(--on-accent);
+      }
+      tr.group td {
+        background: var(--bg-chip);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      tr.note-row td {
+        background: var(--bg-head);
+        font-size: 11px;
+        color: var(--dim);
+        white-space: normal;
+      }
+      /* The widest figure the month can show is a whole month of rent taken
+         back, so the money columns are cut for that and never for less. */
+      .c-money {
+        width: 84px;
+      }
+      .c-avail {
+        width: 96px;
+      }
+      table.grid td.c-money,
+      table.grid td.c-avail {
+        overflow: hidden;
+        padding-left: 6px;
+        padding-right: 6px;
+      }
+      table.grid th.c-money,
+      table.grid th.c-avail {
+        padding-left: 6px;
+        padding-right: 6px;
+      }
+      @container (min-width: 540px) {
+        .c-money {
+          width: 92px;
+        }
+        .c-avail {
+          width: 104px;
+        }
+        table.grid th,
+        table.grid td {
+          padding-left: 10px;
+          padding-right: 10px;
+        }
+      }
+      .avail-chip {
+        display: inline-block;
+        min-width: 62px;
+        max-width: 100%;
+        padding: 1px 5px;
+        border-radius: 9px;
+        background: var(--ok-bg);
+        color: var(--pos);
+        text-align: right;
+      }
+      .avail-chip.zero {
+        background: var(--bg-chip);
+        color: var(--dim);
+      }
+      .avail-chip.short {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      tr.row[aria-selected="true"] .avail-chip {
+        background: rgba(255, 255, 255, 0.22);
+        color: var(--on-accent);
+      }
+      .cell-input {
+        width: 100%;
+        padding: 2px 5px;
+        border: 1px solid var(--accent);
+        border-radius: 5px;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 12.5px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .stack {
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* ---------- the panel ---------- */
+      .inspector {
+        flex: 0 0 var(--inspector-w);
+        width: var(--inspector-w);
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg-inspector);
+        border-left: 1px solid var(--line);
+        transition:
+          flex-basis 0.22s ease,
+          width 0.22s ease,
+          opacity 0.18s ease;
+      }
+      .window.no-inspector .inspector {
+        flex-basis: 0;
+        width: 0;
+        opacity: 0;
+        border-left: 0;
+      }
+      .insp-head {
+        flex: 0 0 auto;
+        background: var(--bg-inspector);
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .insp-head h2 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .insp-head p {
+        margin: 2px 0 0;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .insp-seg {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-inspector);
+      }
+      .insp-seg .seg {
+        width: 100%;
+      }
+      .insp-seg .seg button {
+        flex: 1 1 0;
+        padding: 4px 4px;
+        font-size: 11.5px;
+      }
+      .insp-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: 11px 12px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .insp-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .insp-group h3 {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .kv {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0;
+      }
+      .kv dt {
+        color: var(--dim);
+        font-size: 12px;
+        margin: 0;
+      }
+      .kv dd {
+        margin: 0;
+        font-size: 12.5px;
+        text-align: right;
+      }
+      .kv.big dd {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      /* A thin divider. Named apart from the answer kinds, one of which is "rule",
+         so a kind class can never give a card a height of one point. */
+      .hairline {
+        height: 1px;
+        background: var(--line);
+      }
+      .note {
+        border-radius: 7px;
+        padding: 9px 11px;
+        font-size: 12px;
+        line-height: 1.5;
+        background: var(--bg-soon);
+        color: var(--dim);
+        margin: 0;
+      }
+      .note.warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .field label {
+        font-size: 11px;
+        color: var(--dim);
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        padding: 4px 7px;
+        border: 1px solid var(--line-2);
+        border-radius: 6px;
+        background: var(--bg);
+        font-size: 12.5px;
+      }
+      .insp-acts {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .empty {
+        padding: 28px 16px;
+        color: var(--faint);
+        font-size: 12px;
+        text-align: center;
+      }
+
+      /* ---------- answers ---------- */
+      .queue {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .ans-set {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .queue-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .ans-grp {
+        position: sticky;
+        /* Matches the top padding of the panel body, so a heading that sticks lands on
+           the top edge and nothing scrolls into view above it. */
+        top: -11px;
+        z-index: 2;
+        margin: 0;
+        padding: 10px 0 3px;
+        background: var(--bg-inspector);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .ans-set:first-child .ans-grp {
+        padding-top: 4px;
+      }
+      .ans-grp .count {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0;
+        font-size: 10px;
+        color: var(--dim);
+        background: var(--bg-chip);
+        border-radius: 999px;
+        padding: 1px 6px;
+      }
+      .queue-head h3 {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .queue-head .count {
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .ans {
+        border: 1px solid var(--line-2);
+        border-left: 3px solid var(--faint);
+        border-radius: 8px;
+        background: var(--bg);
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        cursor: pointer;
+        min-width: 0;
+      }
+      .ans:hover {
+        background: var(--hover);
+      }
+      .ans.shut {
+        padding: 5px 10px;
+        gap: 0;
+        border-left-width: 1px;
+        border-left-color: var(--line-2);
+        border-radius: 6px;
+      }
+      .ans.shut .ans-tag {
+        color: var(--text);
+      }
+      .ans.shut .ans-tag {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ans.shut .ans-amt {
+        font-size: 12.5px;
+      }
+      /* A stated line height. An answer with no amount, such as the open card question,
+         then stands as tall as the rows around it. */
+      .ans.shut .ans-top {
+        min-height: 1.4em;
+      }
+      .ans[aria-current="true"] {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+      .ans.open.money {
+        border-left-color: var(--accent);
+      }
+      .ans.open.over {
+        border-left-color: var(--neg);
+      }
+      .ans.open.card,
+      .ans.open.rule {
+        border-left-color: var(--warn);
+      }
+      .ans-top {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .ans-tag {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--dim);
+      }
+      .ans-amt {
+        flex: 0 0 auto;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .ans-line {
+        margin: 0;
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .ans-acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .more {
+        appearance: none;
+        width: 100%;
+        border: 1px dashed var(--line-2);
+        border-radius: 8px;
+        background: var(--bg-chip);
+        color: var(--text);
+        padding: 9px 10px;
+        font-size: 12px;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .more:hover {
+        background: var(--hover);
+      }
+      .more b {
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .more span {
+        color: var(--dim);
+      }
+      .queue-clear {
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--pos);
+        border-radius: 8px;
+        background: var(--ok-bg);
+        padding: 9px 11px;
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .queue-clear strong {
+        color: var(--text);
+      }
+
+      /* ---------- the way back to the panel ---------- */
+      .rail {
+        flex: 0 0 var(--rail-w);
+        width: var(--rail-w);
+        border: 0;
+        border-left: 1px solid var(--line);
+        background: var(--accent);
+        color: var(--on-accent);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        appearance: none;
+      }
+      .rail:hover {
+        filter: brightness(1.08);
+      }
+      .rail .rail-count {
+        flex: 0 0 auto;
+        min-width: 24px;
+        height: 24px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.25);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .rail .rail-text {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .rail .rail-chev {
+        margin-top: auto;
+        font-size: 13px;
+        opacity: 0.85;
+      }
+      .rail.quiet {
+        background: var(--bg-inspector);
+        color: var(--dim);
+      }
+      .rail.quiet .rail-count {
+        display: none;
+      }
+
+      /* A narrow centre pane keeps the table and drops the prose around it. */
+      @container (max-width: 559px) {
+        .pane-head {
+          padding: 8px 12px;
+        }
+        .pane-head p {
+          display: none;
+        }
+        .stepper .month {
+          min-width: 92px;
+          font-size: 12px;
+          padding: 3px 5px;
+        }
+        .stepper button {
+          padding: 3px 6px;
+        }
+        .now-btn {
+          padding: 4px 8px;
+        }
+        .ribbon {
+          padding: 5px 12px;
+          gap: 4px 8px;
+        }
+        .ribbon-aside {
+          display: none;
+        }
+        .rta {
+          padding: 9px 12px;
+          gap: 6px 12px;
+          align-items: center;
+        }
+        .rta-say {
+          display: none;
+        }
+        .rta-value {
+          font-size: 22px;
+        }
+        .viewbar {
+          padding: 5px 12px;
+        }
+        .viewbar .hint {
+          display: none;
+        }
+        .pane-foot {
+          padding: 6px 12px;
+          gap: 4px 12px;
+        }
+        .keys {
+          gap: 4px 9px;
+          padding-top: 5px;
+        }
+        .picker {
+          right: 8px;
+        }
+      }
+
+      /* Only a centre pane this narrow drops the word from the return control. */
+      @container (max-width: 418px) {
+        .now-btn .nlong {
+          display: none;
+        }
+      }
+
+      @media (max-width: 1020px) {
+        :root {
+          --sidebar-w: 192px;
+          --inspector-w: 258px;
+        }
+        .frame {
+          padding: 9px;
+        }
+      }
+      @media (max-width: 820px) {
+        :root {
+          --sidebar-w: 176px;
+          --inspector-w: 240px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="studio">
+      <span class="studio-tag">Studio controls — prototype only</span>
+      <div class="studio-group">
+        <span>Toggle changes</span>
+        <div class="seg" id="seg-variant">
+          <button type="button" data-act="variant" data-variant="queue-middle">
+            The middle list
+          </button>
+          <button type="button" data-act="variant" data-variant="queue-panel">
+            The right panel
+          </button>
+        </div>
+      </div>
+      <div class="studio-group">
+        <span>Answers waiting</span>
+        <div class="seg" id="seg-count">
+          <button type="button" data-act="count" data-count="1">1</button>
+          <button type="button" data-act="count" data-count="3">3</button>
+          <button type="button" data-act="count" data-count="7">7</button>
+          <button type="button" data-act="count" data-count="12">12</button>
+        </div>
+      </div>
+      <div class="studio-group">
+        <span>Too many to hold</span>
+        <div class="seg" id="seg-overflow">
+          <button type="button" data-act="overflow" data-overflow="scroll">Panel scrolls</button>
+          <button type="button" data-act="overflow" data-overflow="few">
+            First few, rest counted
+          </button>
+        </div>
+      </div>
+      <div class="studio-group">
+        <span>Appearance</span>
+        <div class="seg" id="seg-appearance">
+          <button type="button" data-act="appearance" data-mode="auto">Auto</button>
+          <button type="button" data-act="appearance" data-mode="light">Light</button>
+          <button type="button" data-act="appearance" data-mode="dark">Dark</button>
+        </div>
+      </div>
+      <span class="studio-key" id="studio-key">?variant=queue-middle</span>
+      <p class="studio-note">
+        Static mockup of a Mac window. Invented households and amounts. Nothing is saved, nothing is
+        sent, and no number is real. The answer count stages the one set of entries by taking money
+        back from categories that already spent it, so every extra answer is arithmetic on the same
+        figures.
+      </p>
+    </header>
+
+    <div class="frame">
+      <main class="window" id="window">
+        <div class="titlebar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <button
+            class="icon-btn"
+            type="button"
+            data-act="sidebar"
+            id="btn-sidebar"
+            aria-label="Show or hide the sidebar"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1.4" y="2.6" width="13.2" height="10.8" rx="2" />
+              <line x1="6.2" y1="2.6" x2="6.2" y2="13.4" />
+            </svg>
+          </button>
+          <span class="win-title" id="win-title">INAB</span>
+          <button
+            class="icon-btn"
+            type="button"
+            data-act="inspector"
+            id="btn-inspector"
+            aria-label="Show or hide the panel"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="1.4" y="2.6" width="13.2" height="10.8" rx="2" />
+              <line x1="10.4" y1="2.6" x2="10.4" y2="13.4" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="panes">
+          <nav class="sidebar" id="sidebar" aria-label="Places"></nav>
+          <section class="center" aria-label="Plan">
+            <header class="pane-head" id="pane-head"></header>
+            <div id="pane-ribbon"></div>
+            <div id="pane-rta"></div>
+            <div id="pane-viewbar"></div>
+            <div class="pane-body" id="pane-body"></div>
+            <footer class="pane-foot" id="pane-foot"></footer>
+          </section>
+          <aside class="inspector" id="inspector" aria-label="Panel"></aside>
+          <div id="rail-slot"></div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const LAYOUTS = ["queue-middle", "queue-panel"];
+      window.STUDIO_LAYOUTS = LAYOUTS;
+
+      const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+      const money = (cents) => USD.format(cents / 100);
+      const plain = (cents) => (cents / 100).toFixed(2);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const signClass = (cents) => (cents < 0 ? "neg" : cents > 0 ? "pos" : "muted");
+
+      /* A sample amount. It reads as an em dash while sample amounts are hidden. */
+      function amt(cents, extra) {
+        return '<span class="num ph ' + (extra || "") + '" data-v="' + money(cents) + '"></span>';
+      }
+
+      /* ---------------- the one set of numbers ---------------- */
+
+      const ACCOUNTS = [
+        { id: "checking", name: "Everyday Checking", cls: "cash", balance: 4_851_72 },
+        { id: "savings", name: "Joint Savings", cls: "cash", balance: 9_250_00 },
+        { id: "pocket", name: "Pocket Cash", cls: "cash", balance: 86_25 },
+        { id: "blue", name: "Blue Card", cls: "credit", balance: -392_64 },
+        { id: "travel", name: "Travel Card", cls: "credit", balance: -1_963_65 },
+      ];
+
+      const BASE_PLAN = [
+        {
+          name: "Bills",
+          categories: [
+            { id: "housing", name: "Housing", carried: 0, assigned: 1_850_00, activity: -1_850_00 },
+            {
+              id: "power",
+              name: "Water and power",
+              carried: 0,
+              assigned: 140_00,
+              activity: -128_40,
+            },
+            { id: "phone", name: "Phone", carried: 0, assigned: 85_00, activity: -85_00 },
+            { id: "insurance", name: "Insurance", carried: 0, assigned: 220_00, activity: 0 },
+          ],
+        },
+        {
+          name: "Everyday",
+          categories: [
+            { id: "groceries", name: "Groceries", carried: 0, assigned: 650_00, activity: -521_24 },
+            { id: "transport", name: "Transport", carried: 0, assigned: 180_00, activity: -148_10 },
+            { id: "eatingout", name: "Eating out", carried: 0, assigned: 40_00, activity: -57_20 },
+            {
+              id: "household",
+              name: "Household",
+              carried: 25_00,
+              assigned: 120_00,
+              activity: -110_52,
+            },
+            { id: "health", name: "Health", carried: 0, assigned: 100_00, activity: -45_00 },
+          ],
+        },
+        {
+          name: "Set aside",
+          categories: [
+            {
+              id: "carrepairs",
+              name: "Car repairs",
+              carried: 420_00,
+              assigned: 75_00,
+              activity: 0,
+            },
+            { id: "gifts", name: "Gifts", carried: 60_00, assigned: 50_00, activity: 0 },
+            { id: "travelfund", name: "Travel", carried: 1_200_00, assigned: 200_00, activity: 0 },
+          ],
+        },
+        {
+          name: "Credit card payments",
+          categories: [
+            {
+              id: "bluepay",
+              name: "Blue Card",
+              carried: 300_00,
+              assigned: 92_64,
+              activity: 0,
+              card: "blue",
+            },
+            {
+              id: "travelpay",
+              name: "Travel Card",
+              carried: 1_600_00,
+              assigned: 0,
+              activity: 0,
+              card: "travel",
+            },
+          ],
+        },
+      ];
+
+      /* November 2026 is the month in progress. The mockup carries sample
+         amounts for that month only, and the picker reaches the rest. */
+      const PLANNED_MONTH = "2026-11";
+      const YEARS = [2026, 2027];
+      const MONTH_NAMES = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      const SHORT_NAMES = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+      const MONTH_KEYS = [];
+      YEARS.forEach((year) => {
+        MONTH_NAMES.forEach((_, index) => {
+          MONTH_KEYS.push(year + "-" + String(index + 1).padStart(2, "0"));
+        });
+      });
+      const monthName = (key) => {
+        const [year, month] = key.split("-");
+        return MONTH_NAMES[Number(month) - 1] + " " + year;
+      };
+      const shortMonthName = (key) => {
+        const [year, month] = key.split("-");
+        return SHORT_NAMES[Number(month) - 1] + " " + year;
+      };
+
+      /* ---------------- the staged answer counts (prototype only) ----------------
+
+         Each count is reached by replaying moves the screen itself offers on the
+         one set of entries: covering an overspend, funding a reserve, or taking
+         an assignment back. No figure is made up. A category left short carries
+         the assignment the dataset holds, less the amount taken back, so every
+         figure on the screen stays arithmetic on the one set of entries. */
+
+      const SCENARIOS = {
+        1: {
+          note: "Eating out was covered from Groceries, and the Travel Card reserve was funded from Travel. Only the money waiting is left.",
+          cover: [["groceries", "eatingout"]],
+          fund: ["travelpay"],
+          unassign: [],
+          ruleNoted: true,
+        },
+        3: {
+          note: "The month exactly as the one set of entries holds it.",
+          cover: [],
+          fund: [],
+          unassign: [],
+          ruleNoted: true,
+        },
+        7: {
+          note: "Three categories were left a little short, and the Blue Card reserve was taken back.",
+          cover: [],
+          fund: [],
+          short: { power: 1840, transport: 2310, household: 1452 },
+          unassign: ["bluepay"],
+          ruleNoted: true,
+        },
+        12: {
+          note: "Eight categories were left a little short, the Blue Card reserve was taken back, and the card rule has not been waved away yet.",
+          cover: [],
+          fund: [],
+          short: {
+            housing: 4200,
+            power: 1840,
+            phone: 500,
+            groceries: 8624,
+            transport: 2310,
+            eatingout: 5720,
+            household: 1452,
+            health: 900,
+          },
+          unassign: ["bluepay"],
+          ruleNoted: false,
+        },
+      };
+
+      function buildPlan(count) {
+        const plan = BASE_PLAN.map((group) => ({
+          name: group.name,
+          categories: group.categories.map((c) => Object.assign({}, c)),
+        }));
+        const find = (id) => plan.flatMap((g) => g.categories).find((c) => c.id === id);
+        const scenario = SCENARIOS[count];
+        scenario.cover.forEach(([fromId, toId]) => {
+          const from = find(fromId);
+          const to = find(toId);
+          const short = -(to.carried + to.assigned + to.activity);
+          if (short > 0) {
+            from.assigned -= short;
+            to.assigned += short;
+          }
+        });
+        scenario.fund.forEach((id) => {
+          const reserve = find(id);
+          const account = ACCOUNTS.find((a) => a.id === reserve.card);
+          const short = -account.balance - (reserve.carried + reserve.assigned + reserve.activity);
+          if (short > 0) {
+            const donor = find("travelfund");
+            donor.assigned -= short;
+            reserve.assigned += short;
+          }
+        });
+        // Leave the category short by the stated amount, keeping the rest of its assignment.
+        Object.entries(scenario.short ?? {}).forEach(([id, amount]) => {
+          const category = find(id);
+          category.assigned = -(category.carried + category.activity) - amount;
+        });
+        scenario.unassign.forEach((id) => {
+          find(id).assigned = 0;
+        });
+        return plan;
+      }
+
+      /* ---------------- derived figures ---------------- */
+
+      const available = (c) => c.carried + c.assigned + c.activity;
+      const allCategories = () => state.plan.flatMap((g) => g.categories);
+      const categoryById = (id) => allCategories().find((c) => c.id === id);
+      const accountById = (id) => ACCOUNTS.find((a) => a.id === id);
+      const classTotal = (cls) =>
+        ACCOUNTS.filter((a) => a.cls === cls).reduce((s, a) => s + a.balance, 0);
+      const groupTotal = (g, pick) => g.categories.reduce((s, c) => s + pick(c), 0);
+      const planTotal = (pick) => allCategories().reduce((s, c) => s + pick(c), 0);
+      const readyToAssign = () => classTotal("cash") - planTotal(available);
+      const cardShort = (c) => (c.card ? -accountById(c.card).balance - available(c) : 0);
+
+      /* ---------------- state ---------------- */
+
+      const state = {
+        variant: "queue-middle",
+        appearance: "auto",
+        samples: "on",
+        count: 3,
+        overflow: "scroll",
+        plan: buildPlan(3),
+        ruleNoted: true,
+        noted: {},
+        month: PLANNED_MONTH,
+        selected: "housing",
+        panel: true,
+        panelDismissed: false,
+        sidebar: true,
+        middleView: "month",
+        panelView: "answers",
+        answerId: null,
+        expanded: false,
+        form: null,
+        editing: null,
+        moving: null,
+        soon: null,
+        picker: false,
+        pickerYear: 2026,
+      };
+
+      const hasPlan = () => state.month === PLANNED_MONTH;
+      const togglesMiddle = () => state.variant === "queue-middle";
+
+      function resetScenario(count) {
+        state.count = count;
+        state.plan = buildPlan(count);
+        state.ruleNoted = SCENARIOS[count].ruleNoted;
+        state.noted = {};
+        state.answerId = null;
+        state.expanded = false;
+        state.form = null;
+        state.editing = null;
+        state.moving = null;
+        state.soon = null;
+      }
+
+      /* ---------------- the answers ----------------
+
+         Ordered by how much they need attention: an over assigned month first,
+         then the deepest overspending, then the card reserves that fall short,
+         then the money that is only waiting, then the rule that is not settled. */
+
+      const KIND_NAMES = {
+        over: "Overspent",
+        card: "Card reserves short",
+        money: "Ready to Assign",
+        rule: "Still open",
+      };
+
+      function answers() {
+        if (!hasPlan()) return [];
+        const out = [];
+        const ready = readyToAssign();
+        const over = [];
+        const cards = [];
+
+        allCategories().forEach((c) => {
+          if (available(c) < 0) {
+            over.push({
+              id: "over:" + c.id,
+              kind: "over",
+              cat: c.id,
+              name: c.name,
+              tag: c.name + " is overspent",
+              amount: available(c),
+              line: "Take what it is short from a category that has some.",
+              verb: "Cover it",
+              action: "cover",
+            });
+          }
+          if (c.card && cardShort(c) > 0 && !state.noted[c.id]) {
+            const account = accountById(c.card);
+            cards.push({
+              id: "card:" + c.id,
+              kind: "card",
+              cat: c.id,
+              name: c.name,
+              tag: c.name + " reserve is short",
+              amount: -cardShort(c),
+              line:
+                "The reserve holds " +
+                money(available(c)) +
+                " and the card owes " +
+                money(-account.balance) +
+                ". The difference came in with the move from the old plan.",
+              verb: "Note it and move on",
+              action: "note",
+            });
+          }
+        });
+
+        over.sort((a, b) => a.amount - b.amount);
+        cards.sort((a, b) => a.amount - b.amount);
+
+        const moneyAnswer =
+          ready === 0
+            ? null
+            : {
+                id: "money",
+                kind: "money",
+                name: ready > 0 ? "Waiting to be assigned" : "Assigned past the cash",
+                tag: ready > 0 ? "Money is waiting" : "The month is over assigned",
+                amount: ready,
+                line:
+                  ready > 0
+                    ? "Most of it sits in Joint Savings. Give it a job."
+                    : "More is assigned than the cash accounts hold. Take some back.",
+                verb: ready > 0 ? "Assign it" : "Take it back",
+                action: "assign",
+              };
+
+        if (moneyAnswer && ready < 0) out.push(moneyAnswer);
+        over.forEach((a) => out.push(a));
+        cards.forEach((a) => out.push(a));
+        if (moneyAnswer && ready > 0) out.push(moneyAnswer);
+        if (!state.ruleNoted) {
+          out.push({
+            id: "rule",
+            kind: "rule",
+            name: "How card spending moves money",
+            tag: "The card payment rule is not settled",
+            amount: null,
+            line:
+              "How spending on a card moves money into a card payment category is still open. " +
+              "Nothing moves on its own, and noting this changes no amount.",
+            verb: "Note it and move on",
+            action: "note-rule",
+          });
+        }
+        return out;
+      }
+
+      function answerRowIds() {
+        const ids = [];
+        answers().forEach((a) => {
+          if (a.cat && !ids.includes(a.cat)) ids.push(a.cat);
+        });
+        return ids;
+      }
+
+      function rowIds() {
+        if (!hasPlan()) return [];
+        if (togglesMiddle() && state.middleView === "answers") return answerRowIds();
+        return allCategories().map((c) => c.id);
+      }
+
+      /* ---------------- moving around ---------------- */
+
+      function selectRow(id, viaKeyboard) {
+        state.selected = id;
+        state.editing = null;
+        state.moving = null;
+        state.soon = null;
+        if (!viaKeyboard) {
+          state.panelDismissed = false;
+          state.panel = true;
+          if (!togglesMiddle()) state.panelView = "detail";
+        }
+        render();
+      }
+
+      function moveSelection(step) {
+        const ids = rowIds();
+        if (!ids.length) return;
+        const at = ids.indexOf(state.selected);
+        const next = at < 0 ? (step > 0 ? 0 : ids.length - 1) : at + step;
+        if (next < 0 || next >= ids.length) return;
+        selectRow(ids[next], true);
+      }
+
+      function goToMonth(key) {
+        if (!MONTH_KEYS.includes(key)) return;
+        state.month = key;
+        state.picker = false;
+        state.editing = null;
+        state.moving = null;
+        state.soon = null;
+        state.form = null;
+        render();
+      }
+
+      function stepMonth(step) {
+        const at = MONTH_KEYS.indexOf(state.month);
+        const next = at + step;
+        if (next < 0 || next >= MONTH_KEYS.length) return;
+        goToMonth(MONTH_KEYS[next]);
+      }
+
+      function toggleView() {
+        if (togglesMiddle()) {
+          state.middleView = state.middleView === "month" ? "answers" : "month";
+          const ids = rowIds();
+          if (ids.length && !ids.includes(state.selected)) state.selected = ids[0];
+        } else {
+          state.panel = true;
+          state.panelDismissed = false;
+          state.panelView = state.panelView === "answers" ? "detail" : "answers";
+        }
+        render();
+      }
+
+      /* ---------------- assigning and moving money ---------------- */
+
+      function blockedBySamples(what) {
+        state.soon = {
+          title: what,
+          text: "Sample amounts are hidden, so there is no figure to work with. Show them again to try this.",
+        };
+        state.panel = true;
+        state.panelDismissed = false;
+        if (!togglesMiddle()) state.panelView = "detail";
+        render();
+      }
+
+      function startAssign() {
+        if (!hasPlan()) return;
+        if (state.samples === "off") return blockedBySamples("Assigning needs an amount");
+        if (!categoryById(state.selected)) return;
+        state.moving = null;
+        state.soon = null;
+        state.form = null;
+        state.editing = state.selected;
+        render();
+      }
+
+      function commitAssign(raw) {
+        const category = categoryById(state.editing);
+        state.editing = null;
+        if (category) {
+          const value = Number(String(raw).replace(/[$,\s]/g, ""));
+          if (Number.isFinite(value)) category.assigned = Math.round(value * 100);
+        }
+        render();
+      }
+
+      function donorsFor(targetId) {
+        /* A card payment reserve is never the first offer, because the rule that
+           fills it is not settled. It stays in the list, lower down. */
+        return allCategories()
+          .filter((c) => c.id !== targetId && available(c) > 0)
+          .sort(
+            (a, b) =>
+              Number(Boolean(a.card)) - Number(Boolean(b.card)) || available(b) - available(a),
+          );
+      }
+
+      function startMove(targetId) {
+        if (!hasPlan()) return;
+        if (state.samples === "off") return blockedBySamples("Moving money needs an amount");
+        const target = categoryById(targetId || state.selected);
+        if (!target) return;
+        const short = available(target) < 0 ? -available(target) : 0;
+        const sources = donorsFor(target.id);
+        state.selected = target.id;
+        state.editing = null;
+        state.soon = null;
+        state.form = null;
+        state.moving = {
+          to: target.id,
+          from: sources.length ? sources[0].id : null,
+          amount: short || 0,
+          cover: short > 0,
+        };
+        state.panel = true;
+        state.panelDismissed = false;
+        render();
+      }
+
+      function commitMove(rawAmount, fromId) {
+        const move = state.moving;
+        state.moving = null;
+        if (move) {
+          const to = categoryById(move.to);
+          const from = categoryById(fromId);
+          const value = Number(String(rawAmount).replace(/[$,\s]/g, ""));
+          if (to && from && Number.isFinite(value) && value > 0) {
+            const cents = Math.round(value * 100);
+            from.assigned -= cents;
+            to.assigned += cents;
+          }
+        }
+        render();
+      }
+
+      function startAssignForm() {
+        if (state.samples === "off") return blockedBySamples("Assigning needs an amount");
+        const ready = readyToAssign();
+        const pick = allCategories().find((c) => !c.card) || allCategories()[0];
+        state.form = {
+          kind: "assign",
+          target: pick.id,
+          amount: ready > 0 ? ready : 0,
+        };
+        state.moving = null;
+        state.editing = null;
+        render();
+      }
+
+      function commitAssignForm(rawAmount, targetId) {
+        const form = state.form;
+        state.form = null;
+        if (form) {
+          const target = categoryById(targetId);
+          const value = Number(String(rawAmount).replace(/[$,\s]/g, ""));
+          if (target && Number.isFinite(value) && value !== 0) {
+            target.assigned += Math.round(value * 100);
+          }
+        }
+        render();
+      }
+
+      /**
+       * Open an answer and point the month at the category it is about, so the row and the
+       * answer always name the same thing. Answers that are not about one category, such as
+       * the money waiting, leave the row selection alone.
+       */
+      function chooseAnswer(id) {
+        const answer = answers().find((a) => a.id === id);
+        if (!answer) return;
+        state.answerId = id;
+        state.editing = null;
+        state.moving = null;
+        state.soon = null;
+        state.form = null;
+        if (answer.cat && rowIds().includes(answer.cat)) state.selected = answer.cat;
+        render();
+        const row = document.querySelector('tr.row[data-id="' + answer.cat + '"]');
+        if (row && row.scrollIntoView) row.scrollIntoView({ block: "nearest" });
+      }
+
+      function settleAnswer(id) {
+        const answer = answers().find((a) => a.id === id);
+        if (!answer) return;
+        state.answerId = id;
+        if (answer.cat && rowIds().includes(answer.cat)) state.selected = answer.cat;
+        if (answer.action === "note") {
+          state.noted[answer.cat] = true;
+          render();
+          return;
+        }
+        if (answer.action === "note-rule") {
+          state.ruleNoted = true;
+          render();
+          return;
+        }
+        if (answer.action === "cover") {
+          startMove(answer.cat);
+          return;
+        }
+        startAssignForm();
+      }
+
+      /* ---------------- keyboard ---------------- */
+
+      document.addEventListener("keydown", (event) => {
+        const tag = (event.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "select" || event.metaKey || event.ctrlKey) return;
+        const key = event.key;
+        if (key === "ArrowDown") {
+          event.preventDefault();
+          moveSelection(1);
+          return;
+        }
+        if (key === "ArrowUp") {
+          event.preventDefault();
+          moveSelection(-1);
+          return;
+        }
+        if (key === "[") {
+          event.preventDefault();
+          stepMonth(-1);
+          return;
+        }
+        if (key === "]") {
+          event.preventDefault();
+          stepMonth(1);
+          return;
+        }
+        if (key === "Enter") {
+          event.preventDefault();
+          state.panelDismissed = false;
+          state.panel = true;
+          render();
+          return;
+        }
+        if (key === "Escape") {
+          event.preventDefault();
+          if (state.picker) {
+            state.picker = false;
+          } else if (state.editing || state.moving || state.soon || state.form) {
+            state.editing = null;
+            state.moving = null;
+            state.soon = null;
+            state.form = null;
+          } else {
+            state.panel = false;
+            state.panelDismissed = true;
+          }
+          render();
+          return;
+        }
+        const lower = key.toLowerCase();
+        if (lower === "a") {
+          event.preventDefault();
+          startAssign();
+          return;
+        }
+        if (lower === "m") {
+          event.preventDefault();
+          startMove();
+          return;
+        }
+        if (lower === "t") {
+          event.preventDefault();
+          toggleView();
+          return;
+        }
+        if (lower === "p") {
+          event.preventDefault();
+          state.picker = !state.picker;
+          state.pickerYear = Number(state.month.slice(0, 4));
+          render();
+          return;
+        }
+        if (lower === "g") {
+          event.preventDefault();
+          goToMonth(PLANNED_MONTH);
+        }
+      });
+
+      /* ---------------- sidebar ---------------- */
+
+      function renderSidebar() {
+        const out = ['<div style="height:4px"></div>'];
+        out.push(
+          '<button class="src" type="button" data-act="nav" aria-current="true">' +
+            '<span class="src-main"><span class="src-name">Plan</span></span>' +
+            '<span class="src-amt num ph" data-v="' +
+            money(readyToAssign()) +
+            '"></span></button>',
+        );
+        out.push(
+          '<div class="src-head"><span>Cash</span><span class="num ph" data-v="' +
+            money(classTotal("cash")) +
+            '"></span></div>',
+        );
+        ACCOUNTS.filter((a) => a.cls === "cash").forEach((a) => out.push(sidebarAccount(a)));
+        out.push(
+          '<div class="src-head"><span>Credit</span><span class="num ph" data-v="' +
+            money(classTotal("credit")) +
+            '"></span></div>',
+        );
+        ACCOUNTS.filter((a) => a.cls === "credit").forEach((a) => out.push(sidebarAccount(a)));
+        out.push('<div class="src-head">Work</div>');
+        out.push(
+          '<button class="src soon" type="button" data-act="soon" data-title="Review" data-text="The weekly review is a later build slice. Nothing is counted here until it exists.">' +
+            '<span class="src-main"><span class="src-name">Review</span></span><span class="pill">Soon</span></button>',
+        );
+        document.getElementById("sidebar").innerHTML = out.join("");
+      }
+
+      function sidebarAccount(account) {
+        return (
+          '<button class="src indent" type="button" data-act="soon" data-title="' +
+          esc(account.name) +
+          '" data-text="The register for this account lives in the same window. This page is the Plan.">' +
+          '<span class="dot ' +
+          account.cls +
+          '"></span><span class="src-main"><span class="src-name">' +
+          esc(account.name) +
+          '</span></span><span class="src-amt num ph" data-v="' +
+          money(account.balance) +
+          '"></span></button>'
+        );
+      }
+
+      /* ---------------- header, month picker, return to the month ---------------- */
+
+      function pickerMarkup() {
+        if (!state.picker) return "";
+        const years = YEARS.map(
+          (y) =>
+            '<button type="button" data-act="picker-year" data-year="' +
+            y +
+            '" aria-pressed="' +
+            (y === state.pickerYear) +
+            '">' +
+            y +
+            "</button>",
+        ).join("");
+        const cells = MONTH_NAMES.map((_, index) => {
+          const key = state.pickerYear + "-" + String(index + 1).padStart(2, "0");
+          return (
+            '<button type="button" data-act="picker-pick" data-month="' +
+            key +
+            '" aria-current="' +
+            (key === state.month) +
+            '" class="' +
+            (key === PLANNED_MONTH ? "now" : "") +
+            '">' +
+            SHORT_NAMES[index] +
+            "</button>"
+          );
+        }).join("");
+        return (
+          '<div class="picker" id="picker" role="dialog" aria-label="Pick a month">' +
+          '<div class="picker-years">' +
+          years +
+          "</div>" +
+          '<div class="picker-grid">' +
+          cells +
+          "</div>" +
+          '<p class="picker-foot">The month in progress is outlined. Sample amounts exist for ' +
+          monthName(PLANNED_MONTH) +
+          " only.</p></div>"
+        );
+      }
+
+      function renderHead() {
+        const at = MONTH_KEYS.indexOf(state.month);
+        const here = state.month === PLANNED_MONTH;
+        const stepper =
+          '<div class="stepper">' +
+          '<button type="button" data-act="month-step" data-step="-1" aria-label="Previous month"' +
+          (at <= 0 ? " disabled" : "") +
+          ">&#8249;</button>" +
+          '<button type="button" class="month" data-act="picker" aria-expanded="' +
+          state.picker +
+          '" aria-label="Pick a month or a year"><span class="mlabel">' +
+          esc(monthName(state.month)) +
+          '</span><i aria-hidden="true">&#9660;</i></button>' +
+          '<button type="button" data-act="month-step" data-step="1" aria-label="Next month"' +
+          (at >= MONTH_KEYS.length - 1 ? " disabled" : "") +
+          ">&#8250;</button></div>";
+        const now =
+          '<button class="now-btn' +
+          (here ? " here" : "") +
+          '" type="button" data-act="this-month" title="Go to ' +
+          monthName(PLANNED_MONTH) +
+          ', the month in progress"><span class="nd"></span>This<span class="nlong"> month</span></button>';
+        document.getElementById("pane-head").innerHTML =
+          '<div class="head-main"><h1>Plan</h1><p>' +
+          (here
+            ? "The month in progress. Give every dollar in the cash accounts a job."
+            : esc(monthName(state.month)) + ". The month in progress is November 2026.") +
+          "</p></div>" +
+          '<div class="head-acts">' +
+          stepper +
+          now +
+          "</div>" +
+          pickerMarkup();
+      }
+
+      function renderRibbon() {
+        document.getElementById("pane-ribbon").innerHTML =
+          '<div class="ribbon"><span class="soon">Soon</span>' +
+          "<strong>The Plan is not built yet.</strong>" +
+          '<span class="ribbon-aside">Every amount here is a sample, not a household.</span>' +
+          '<span class="sp"></span>' +
+          '<button type="button" data-act="samples">' +
+          (state.samples === "on" ? "Hide sample amounts" : "Show sample amounts") +
+          "</button></div>";
+      }
+
+      /* ---------------- Ready to Assign banner ---------------- */
+
+      function rtaText() {
+        const value = readyToAssign();
+        if (value > 0)
+          return "Most of it sits in Joint Savings. Pick a category and press A to give it a job.";
+        if (value < 0) return "More is assigned than the cash accounts hold. Take some back.";
+        return "Every dollar in the cash accounts has a job.";
+      }
+
+      function renderRta() {
+        const banner = document.getElementById("pane-rta");
+        if (!hasPlan()) {
+          banner.innerHTML = "";
+          return;
+        }
+        const value = readyToAssign();
+        banner.innerHTML =
+          '<div class="rta' +
+          (value < 0 ? " over" : "") +
+          '"><div class="rta-main"><span class="rta-label">Ready to Assign</span>' +
+          '<span class="rta-value num ph" data-v="' +
+          money(value) +
+          '"></span></div>' +
+          '<p class="rta-say">' +
+          rtaText() +
+          "</p>" +
+          '<div class="rta-acts"><button class="btn" type="button" data-act="key" data-key="m">Move money</button>' +
+          '<button class="btn primary" type="button" data-act="key" data-key="a">Assign</button></div></div>';
+      }
+
+      /* ---------------- the toggle ---------------- */
+
+      function renderViewbar() {
+        const bar = document.getElementById("pane-viewbar");
+        if (!togglesMiddle()) {
+          bar.innerHTML = "";
+          return;
+        }
+        const waiting = answers().length;
+        bar.innerHTML =
+          '<div class="viewbar"><div class="seg" id="seg-middle">' +
+          '<button type="button" data-act="middle" data-view="month" aria-pressed="' +
+          (state.middleView === "month") +
+          '">Whole month</button>' +
+          '<button type="button" data-act="middle" data-view="answers" aria-pressed="' +
+          (state.middleView === "answers") +
+          '">Needs an answer' +
+          (waiting ? " (" + waiting + ")" : "") +
+          "</button></div>" +
+          '<span class="sp"></span><span class="hint">Press T to switch the list</span></div>';
+      }
+
+      /* ---------------- the table ---------------- */
+
+      function availChip(cents) {
+        const tone = cents < 0 ? " short" : cents === 0 ? " zero" : "";
+        return '<span class="avail-chip num ph' + tone + '" data-v="' + money(cents) + '"></span>';
+      }
+
+      function categoryRow(category, withGroup) {
+        const group = state.plan.find((g) => g.categories.includes(category));
+        const selected = category.id === state.selected;
+        const editing = state.editing === category.id;
+        const assignedCell = editing
+          ? '<td class="c-money right"><input class="cell-input" id="assign-input" value="' +
+            plain(category.assigned) +
+            '" aria-label="Assigned to ' +
+            esc(category.name) +
+            '" /></td>'
+          : '<td class="c-money right">' + amt(category.assigned) + "</td>";
+        return (
+          '<tr class="row" data-act="select" data-id="' +
+          category.id +
+          '" aria-selected="' +
+          selected +
+          '"><td class="clip">' +
+          esc(category.name) +
+          (withGroup && group ? '<span class="cat-group">' + esc(group.name) + "</span>" : "") +
+          "</td>" +
+          assignedCell +
+          '<td class="c-money right">' +
+          amt(category.activity, signClass(category.activity)) +
+          "</td>" +
+          '<td class="c-avail right">' +
+          availChip(available(category)) +
+          "</td></tr>"
+        );
+      }
+
+      function cardNoteRow(category) {
+        const account = accountById(category.card);
+        const reserve = available(category);
+        const difference = -account.balance - reserve;
+        if (difference <= 0) return "";
+        return (
+          '<tr class="note-row"><td colspan="4">' +
+          esc(account.name) +
+          " owes " +
+          amt(-account.balance) +
+          ". The reserve holds " +
+          amt(reserve) +
+          ". The difference of " +
+          amt(difference) +
+          " is opening debt carried in from the move, not spending this month.</td></tr>"
+        );
+      }
+
+      function tableHead() {
+        return (
+          '<table class="grid"><thead><tr><th scope="col">Category</th>' +
+          '<th scope="col" class="c-money right">Assigned</th>' +
+          '<th scope="col" class="c-money right">Activity</th>' +
+          '<th scope="col" class="c-avail right">Available</th></tr></thead><tbody>'
+        );
+      }
+
+      const CARD_RULE =
+        "How spending on a card moves money into a card payment category is not settled. " +
+        "These rows show the reserve beside the card, and nothing moves on its own.";
+
+      function wholeMonthTable() {
+        const rows = state.plan
+          .map((group) => {
+            const head =
+              '<tr class="group"><td class="clip">' +
+              esc(group.name) +
+              '</td><td class="c-money right">' +
+              amt(groupTotal(group, (c) => c.assigned)) +
+              '</td><td class="c-money right">' +
+              amt(groupTotal(group, (c) => c.activity)) +
+              '</td><td class="c-avail right">' +
+              amt(groupTotal(group, available)) +
+              "</td></tr>";
+            const body = group.categories
+              .map((c) => categoryRow(c, false) + (c.card ? cardNoteRow(c) : ""))
+              .join("");
+            return head + body;
+          })
+          .join("");
+        return (
+          tableHead() +
+          rows +
+          "</tbody></table>" +
+          '<div class="stack"><p class="note">' +
+          CARD_RULE +
+          "</p></div>"
+        );
+      }
+
+      function answersTable() {
+        const ids = answerRowIds();
+        if (!ids.length) {
+          return (
+            '<div class="stack"><p class="queue-clear"><strong>No row in the month needs an answer.</strong> ' +
+            "Every category is covered and every card reserve matches its card. " +
+            "Anything still waiting sits in the banner above and in the panel beside it.</p>" +
+            '<p class="note">' +
+            CARD_RULE +
+            "</p></div>"
+          );
+        }
+        const rows = ids
+          .map((id) => {
+            const c = categoryById(id);
+            return categoryRow(c, true) + (c.card ? cardNoteRow(c) : "");
+          })
+          .join("");
+        return (
+          tableHead() +
+          rows +
+          "</tbody></table>" +
+          '<div class="stack"><p class="note">' +
+          ids.length +
+          " of " +
+          allCategories().length +
+          " categories need an answer. The rest of the month is one key away. " +
+          CARD_RULE +
+          "</p></div>"
+        );
+      }
+
+      function emptyMonth() {
+        return (
+          '<div class="stack"><p class="note">' +
+          esc(monthName(state.month)) +
+          " holds no sample amounts. This mockup carries one month of invented figures, " +
+          esc(monthName(PLANNED_MONTH)) +
+          ", so the screen never shows a number that was made up twice.</p>" +
+          '<p class="note">The shape of the month is the same: the groups, the four columns, and ' +
+          "Ready to Assign above them. Press G to come back to the month in progress.</p></div>"
+        );
+      }
+
+      /* ---------------- foot ---------------- */
+
+      function renderFoot() {
+        const keys =
+          '<div class="keys"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> Move</span>' +
+          "<span><kbd>A</kbd> Assign</span>" +
+          "<span><kbd>M</kbd> Move money</span>" +
+          "<span><kbd>[</kbd><kbd>]</kbd> Month</span>" +
+          "<span><kbd>P</kbd> Pick a month</span>" +
+          "<span><kbd>G</kbd> This month</span>" +
+          "<span><kbd>T</kbd> " +
+          (togglesMiddle() ? "Switch the list" : "Switch the panel") +
+          "</span>" +
+          "<span><kbd>&#8626;</kbd> Show panel</span>" +
+          "<span><kbd>esc</kbd> Hide panel</span></div>";
+        const stats = hasPlan()
+          ? '<div class="foot-stat"><span>Assigned</span><b class="num ph" data-v="' +
+            money(planTotal((c) => c.assigned)) +
+            '"></b></div>' +
+            '<div class="foot-stat"><span>Activity</span><b class="num ph neg" data-v="' +
+            money(planTotal((c) => c.activity)) +
+            '"></b></div>' +
+            '<div class="foot-stat"><span>Available</span><b class="num ph" data-v="' +
+            money(planTotal(available)) +
+            '"></b></div>'
+          : '<div class="foot-stat"><span>No sample amounts for this month</span></div>';
+        document.getElementById("pane-foot").innerHTML = stats + keys;
+      }
+
+      /* ---------------- the answer cards ---------------- */
+
+      function assignFormMarkup() {
+        const form = state.form;
+        const options = allCategories()
+          .map(
+            (c) =>
+              '<option value="' +
+              c.id +
+              '"' +
+              (c.id === form.target ? " selected" : "") +
+              ">" +
+              esc(c.name) +
+              " · " +
+              money(available(c)) +
+              "</option>",
+          )
+          .join("");
+        return (
+          '<div class="field"><label for="assign-amount">Amount</label>' +
+          '<input class="num" id="assign-amount" value="' +
+          plain(form.amount) +
+          '" /></div>' +
+          '<div class="field"><label for="assign-target">Give it to</label>' +
+          '<select id="assign-target">' +
+          options +
+          "</select></div>" +
+          '<div class="ans-acts"><button class="btn primary small" type="button" data-act="assign-save">Assign it</button>' +
+          '<button class="btn small" type="button" data-act="cancel">Cancel</button></div>'
+        );
+      }
+
+      function answerCard(answer) {
+        const chosen = answer.id === state.answerId;
+        const amountCell =
+          answer.amount === null
+            ? ""
+            : '<span class="ans-amt num ' +
+              signClass(answer.amount) +
+              ' ph" data-v="' +
+              money(answer.amount) +
+              '"></span>';
+        const inlineForm =
+          answer.action === "assign" && state.form && state.form.kind === "assign"
+            ? assignFormMarkup()
+            : '<div class="ans-acts"><button class="btn ' +
+              (answer.kind === "card" || answer.kind === "rule" ? "" : "primary ") +
+              'small" type="button" data-act="settle" data-id="' +
+              answer.id +
+              '">' +
+              esc(answer.verb) +
+              "</button></div>";
+        const head =
+          '<div class="ans-top"><span class="ans-tag">' +
+          esc(answer.tag) +
+          "</span>" +
+          amountCell +
+          "</div>";
+        if (!chosen) {
+          return (
+            '<article class="ans shut ' +
+            answer.kind +
+            '" data-act="choose" data-id="' +
+            answer.id +
+            '" aria-current="false">' +
+            '<div class="ans-top"><span class="ans-tag">' +
+            esc(answer.name) +
+            "</span>" +
+            amountCell +
+            "</div></article>"
+          );
+        }
+        return (
+          '<article class="ans open ' +
+          answer.kind +
+          '" data-act="choose" data-id="' +
+          answer.id +
+          '" aria-current="true">' +
+          head +
+          '<p class="ans-line">' +
+          esc(answer.line) +
+          "</p>" +
+          inlineForm +
+          "</article>"
+        );
+      }
+
+      function queueMarkup() {
+        if (!hasPlan()) {
+          return (
+            '<p class="queue-clear">Answers are shown for the month that holds the Plan. ' +
+            "Press G to come back to " +
+            monthName(PLANNED_MONTH) +
+            ".</p>"
+          );
+        }
+        const list = answers();
+        if (!list.length) {
+          return (
+            '<div class="queue-clear"><strong>Nothing needs an answer.</strong> ' +
+            "Every category is covered, every card reserve matches its card, and every dollar " +
+            "in the cash accounts has a job.</div>"
+          );
+        }
+        const few = state.overflow === "few" && !state.expanded;
+        const shown = few ? list.slice(0, 3) : list.slice();
+        // The open answer stays in reach even when it sits below the few that are shown.
+        if (few && !shown.some((a) => a.id === state.answerId)) {
+          const chosen = list.find((a) => a.id === state.answerId);
+          if (chosen) shown.push(chosen);
+        }
+        const rest = list.length - shown.length;
+        const parts = ['<div class="queue">'];
+        // One heading per kind carries the verb, so a row only has to name the category.
+        // Each kind is its own section, so a heading that sticks stays over its own rows
+        // and cannot ride down over the next kind.
+        let kind = null;
+        shown.forEach((answer) => {
+          if (answer.kind !== kind) {
+            if (kind !== null) parts.push("</section>");
+            kind = answer.kind;
+            // The count names every answer of this kind, not only the ones on screen.
+            const same = list.filter((a) => a.kind === kind).length;
+            parts.push(
+              '<section class="ans-set"><h3 class="ans-grp ' +
+                kind +
+                '">' +
+                esc(KIND_NAMES[kind]) +
+                (same > 1 ? '<span class="count">' + same + "</span>" : "") +
+                "</h3>",
+            );
+          }
+          parts.push(answerCard(answer));
+        });
+        if (kind !== null) parts.push("</section>");
+        if (rest > 0) {
+          parts.push(
+            '<button class="more" type="button" data-act="expand"><b>' +
+              rest +
+              "</b><span>more waiting. Open them.</span></button>",
+          );
+        }
+        if (state.overflow === "few" && state.expanded && list.length > 3) {
+          parts.push(
+            '<button class="btn wide" type="button" data-act="collapse">Show the first three only</button>',
+          );
+        }
+        parts.push("</div>");
+        return parts.join("");
+      }
+
+      /* ---------------- the detail of a category ---------------- */
+
+      function kv(label, value, cls) {
+        return (
+          '<dl class="kv ' +
+          (cls || "") +
+          '"><dt>' +
+          esc(label) +
+          "</dt><dd>" +
+          value +
+          "</dd></dl>"
+        );
+      }
+
+      function moveMarkup(category) {
+        const move = state.moving;
+        const sources = donorsFor(category.id);
+        if (!sources.length) {
+          return (
+            '<p class="note warn">No other category has anything left to move.</p>' +
+            '<button class="btn wide" type="button" data-act="cancel">Cancel</button>'
+          );
+        }
+        const options = sources
+          .map(
+            (c) =>
+              '<option value="' +
+              c.id +
+              '"' +
+              (c.id === move.from ? " selected" : "") +
+              ">" +
+              esc(c.name) +
+              " · " +
+              money(available(c)) +
+              "</option>",
+          )
+          .join("");
+        return (
+          '<div class="insp-group"><h3>' +
+          (move.cover ? "Cover the overspending" : "Move money here") +
+          "</h3>" +
+          '<div class="field"><label for="move-amount">Amount</label>' +
+          '<input class="num" id="move-amount" value="' +
+          plain(move.amount) +
+          '" /></div>' +
+          '<div class="field"><label for="move-source">Take it from</label>' +
+          '<select id="move-source">' +
+          options +
+          "</select></div>" +
+          '<div class="insp-acts"><button class="btn primary wide" type="button" data-act="move-save">Move it</button>' +
+          '<button class="btn wide" type="button" data-act="cancel">Cancel</button></div></div>'
+        );
+      }
+
+      function detailMarkup(category) {
+        const group = state.plan.find((g) => g.categories.includes(category));
+        const left = available(category);
+        const parts = [];
+        parts.push(
+          '<div class="insp-group"><h3>' +
+            esc(category.name) +
+            "</h3>" +
+            '<p class="ans-line">' +
+            esc((group ? group.name : "") + " · " + monthName(state.month)) +
+            "</p></div>",
+        );
+        parts.push(
+          '<div class="insp-group"><h3>This month</h3>' +
+            kv("Carried from October", amt(category.carried)) +
+            kv("Assigned", amt(category.assigned)) +
+            kv("Activity", amt(category.activity, signClass(category.activity))) +
+            '<div class="hairline"></div>' +
+            kv("Category Available", amt(left, signClass(left)), "big") +
+            "</div>",
+        );
+        if (left < 0) {
+          parts.push(
+            '<p class="note warn">This category is short by ' +
+              amt(-left) +
+              ". Press M to take that much from a category that has it.</p>",
+          );
+        }
+        if (category.card) {
+          const account = accountById(category.card);
+          const difference = -account.balance - left;
+          parts.push(
+            '<div class="insp-group"><h3>The card</h3>' +
+              kv("Account balance", amt(account.balance, "neg")) +
+              kv("Reserve held here", amt(left)) +
+              kv("Difference", amt(difference, difference > 0 ? "neg" : "muted")) +
+              '<p class="note">' +
+              (difference > 0
+                ? "That difference is opening debt carried in from the move, not spending this month."
+                : "The reserve covers the card.") +
+              "</p>" +
+              '<p class="note">' +
+              CARD_RULE +
+              "</p></div>",
+          );
+        }
+        if (!state.moving) {
+          parts.push(
+            '<div class="insp-acts"><button class="btn primary wide" type="button" data-act="key" data-key="a">Assign an amount</button>' +
+              '<button class="btn wide" type="button" data-act="key" data-key="m">' +
+              (left < 0 ? "Cover the overspending" : "Move money here") +
+              "</button></div>",
+          );
+        }
+        return parts.join("");
+      }
+
+      /* ---------------- the panel ---------------- */
+
+      function renderPanel() {
+        const node = document.getElementById("inspector");
+        const waiting = answers().length;
+        const parts = [];
+
+        const title = togglesMiddle()
+          ? "Answers"
+          : state.panelView === "answers"
+            ? "Answers"
+            : "Category";
+        const subtitle = togglesMiddle()
+          ? monthName(state.month) + " · " + waiting + " waiting"
+          : state.panelView === "answers"
+            ? monthName(state.month) + " · " + waiting + " waiting"
+            : monthName(state.month);
+
+        parts.push(
+          '<div class="insp-head"><div class="head-main"><h2>' +
+            esc(title) +
+            "</h2><p>" +
+            esc(subtitle) +
+            "</p></div>" +
+            '<button class="icon-btn" type="button" data-act="inspector" aria-label="Hide the panel">' +
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg></button></div>',
+        );
+
+        if (!togglesMiddle()) {
+          parts.push(
+            '<div class="insp-seg"><div class="seg" id="seg-panel">' +
+              '<button type="button" data-act="panel-view" data-view="answers" aria-pressed="' +
+              (state.panelView === "answers") +
+              '">Answers' +
+              (waiting ? " (" + waiting + ")" : "") +
+              "</button>" +
+              '<button type="button" data-act="panel-view" data-view="detail" aria-pressed="' +
+              (state.panelView === "detail") +
+              '">Category</button></div></div>',
+          );
+        }
+
+        const body = [];
+        if (state.soon) {
+          body.push(
+            '<div class="insp-group"><h3>' +
+              esc(state.soon.title) +
+              '</h3><p class="note">' +
+              esc(state.soon.text) +
+              "</p>" +
+              '<button class="btn wide" type="button" data-act="cancel">Close</button></div>',
+          );
+        }
+        if (state.moving) {
+          const target = categoryById(state.moving.to);
+          if (target) body.push(moveMarkup(target));
+        }
+        if (togglesMiddle() || state.panelView === "answers") {
+          body.push(queueMarkup());
+        } else {
+          const category = categoryById(state.selected);
+          body.push(
+            category
+              ? detailMarkup(category)
+              : '<p class="empty">Select a category to see it here.</p>',
+          );
+        }
+        parts.push('<div class="insp-body">' + body.join("") + "</div>");
+        node.innerHTML = parts.join("");
+      }
+
+      function renderRail() {
+        const slot = document.getElementById("rail-slot");
+        if (state.panel) {
+          slot.innerHTML = "";
+          return;
+        }
+        const waiting = hasPlan() ? answers().length : 0;
+        if (!waiting) {
+          slot.innerHTML =
+            '<button class="rail quiet" type="button" data-act="inspector" aria-label="Show the panel">' +
+            '<span class="rail-text">Panel</span><span class="rail-chev">&#8249;</span></button>';
+          return;
+        }
+        slot.innerHTML =
+          '<button class="rail" type="button" data-act="inspector" aria-label="Show the panel. ' +
+          waiting +
+          ' answers are waiting."><span class="rail-count">' +
+          waiting +
+          '</span><span class="rail-text">' +
+          (waiting === 1 ? "answer waiting" : "answers waiting") +
+          '</span><span class="rail-chev">&#8249;</span></button>';
+      }
+
+      /* ---------------- render ---------------- */
+
+      function render() {
+        const win = document.getElementById("window");
+        win.classList.toggle("no-sidebar", !state.sidebar);
+        win.classList.toggle("no-inspector", !state.panel);
+        document.getElementById("btn-sidebar").setAttribute("aria-pressed", String(state.sidebar));
+        document.getElementById("btn-inspector").setAttribute("aria-pressed", String(state.panel));
+        document.documentElement.setAttribute("data-samples", state.samples);
+        document.getElementById("win-title").textContent = "INAB — Plan";
+
+        const list = answers();
+        if (list.length && !list.some((a) => a.id === state.answerId)) {
+          state.answerId = list[0].id;
+        }
+        if (!list.length) state.answerId = null;
+
+        renderSidebar();
+        renderHead();
+        renderRibbon();
+        renderRta();
+        renderViewbar();
+        document.getElementById("pane-body").innerHTML = !hasPlan()
+          ? emptyMonth()
+          : togglesMiddle() && state.middleView === "answers"
+            ? answersTable()
+            : wholeMonthTable();
+        renderFoot();
+        renderPanel();
+        renderRail();
+
+        document.querySelectorAll("#seg-variant button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.variant === state.variant));
+        });
+        document.querySelectorAll("#seg-count button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(Number(b.dataset.count) === state.count));
+        });
+        document.querySelectorAll("#seg-overflow button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.overflow === state.overflow));
+        });
+        document.querySelectorAll("#seg-appearance button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.mode === state.appearance));
+        });
+        document.getElementById("studio-key").textContent = "?variant=" + state.variant;
+
+        wireField(
+          "assign-input",
+          (node) => commitAssign(node.value),
+          () => {
+            state.editing = null;
+          },
+        );
+        wireField(
+          "move-amount",
+          () => {
+            const amount = document.getElementById("move-amount");
+            const source = document.getElementById("move-source");
+            commitMove(amount.value, source ? source.value : null);
+          },
+          () => {
+            state.moving = null;
+          },
+          "move-source",
+        );
+        wireField(
+          "assign-amount",
+          () => {
+            const amount = document.getElementById("assign-amount");
+            const target = document.getElementById("assign-target");
+            commitAssignForm(amount.value, target ? target.value : null);
+          },
+          () => {
+            state.form = null;
+          },
+          "assign-target",
+        );
+      }
+
+      function wireField(id, commit, cancel, companionId) {
+        const node = document.getElementById(id);
+        if (!node) return;
+        node.focus();
+        node.select();
+        const handler = (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit(node);
+          }
+          if (event.key === "Escape") {
+            event.preventDefault();
+            cancel();
+            render();
+          }
+        };
+        node.addEventListener("keydown", handler);
+        if (companionId) {
+          const companion = document.getElementById(companionId);
+          if (companion) companion.addEventListener("keydown", handler);
+        }
+      }
+
+      function setVariant(next) {
+        if (!LAYOUTS.includes(next)) return;
+        state.variant = next;
+        state.middleView = "month";
+        state.panelView = next === "queue-panel" ? "answers" : "answers";
+        try {
+          const url = new URL(location.href);
+          url.searchParams.set("variant", next);
+          history.replaceState(null, "", url);
+        } catch (error) {
+          void error;
+        }
+        render();
+      }
+
+      /* ---------------- clicks ---------------- */
+
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-act]");
+        if (!target) {
+          if (state.picker) {
+            state.picker = false;
+            render();
+          }
+          return;
+        }
+        const act = target.dataset.act;
+
+        if (act !== "picker" && act !== "picker-year" && act !== "picker-pick" && state.picker) {
+          state.picker = false;
+        }
+
+        if (act === "variant") {
+          setVariant(target.dataset.variant);
+          return;
+        }
+        if (act === "count") {
+          resetScenario(Number(target.dataset.count));
+          render();
+          return;
+        }
+        if (act === "overflow") {
+          state.overflow = target.dataset.overflow;
+          state.expanded = false;
+          render();
+          return;
+        }
+        if (act === "appearance") {
+          state.appearance = target.dataset.mode;
+          if (state.appearance === "auto")
+            document.documentElement.removeAttribute("data-appearance");
+          else document.documentElement.setAttribute("data-appearance", state.appearance);
+          render();
+          return;
+        }
+        if (act === "samples") {
+          state.samples = state.samples === "on" ? "off" : "on";
+          state.editing = null;
+          state.moving = null;
+          state.form = null;
+          render();
+          return;
+        }
+        if (act === "sidebar") {
+          state.sidebar = !state.sidebar;
+          render();
+          return;
+        }
+        if (act === "inspector") {
+          state.panel = !state.panel;
+          state.panelDismissed = !state.panel;
+          if (state.panel && !togglesMiddle() && answers().length) state.panelView = "answers";
+          render();
+          return;
+        }
+        if (act === "select") {
+          selectRow(target.dataset.id, false);
+          return;
+        }
+        if (act === "picker") {
+          state.picker = !state.picker;
+          state.pickerYear = Number(state.month.slice(0, 4));
+          render();
+          return;
+        }
+        if (act === "picker-year") {
+          state.pickerYear = Number(target.dataset.year);
+          render();
+          return;
+        }
+        if (act === "picker-pick") {
+          goToMonth(target.dataset.month);
+          return;
+        }
+        if (act === "month-step") {
+          stepMonth(Number(target.dataset.step));
+          return;
+        }
+        if (act === "this-month") {
+          goToMonth(PLANNED_MONTH);
+          return;
+        }
+        if (act === "middle") {
+          if (state.middleView !== target.dataset.view) toggleView();
+          else render();
+          return;
+        }
+        if (act === "panel-view") {
+          if (state.panelView !== target.dataset.view) toggleView();
+          else render();
+          return;
+        }
+        if (act === "key") {
+          if (target.dataset.key === "a") startAssign();
+          if (target.dataset.key === "m") startMove();
+          return;
+        }
+        if (act === "choose") {
+          chooseAnswer(target.dataset.id);
+          return;
+        }
+        if (act === "settle") {
+          settleAnswer(target.dataset.id);
+          return;
+        }
+        if (act === "expand") {
+          state.expanded = true;
+          render();
+          return;
+        }
+        if (act === "collapse") {
+          state.expanded = false;
+          render();
+          return;
+        }
+        if (act === "assign-save") {
+          const amount = document.getElementById("assign-amount");
+          const pick = document.getElementById("assign-target");
+          commitAssignForm(amount ? amount.value : "0", pick ? pick.value : null);
+          return;
+        }
+        if (act === "move-save") {
+          const amount = document.getElementById("move-amount");
+          const source = document.getElementById("move-source");
+          commitMove(amount ? amount.value : "0", source ? source.value : null);
+          return;
+        }
+        if (act === "cancel") {
+          state.moving = null;
+          state.soon = null;
+          state.form = null;
+          render();
+          return;
+        }
+        if (act === "soon") {
+          state.soon = { title: target.dataset.title, text: target.dataset.text };
+          state.editing = null;
+          state.moving = null;
+          state.form = null;
+          state.panel = true;
+          state.panelDismissed = false;
+          render();
+          return;
+        }
+        if (act === "nav") {
+          render();
+        }
+      });
+
+      (function start() {
+        const requested = new URLSearchParams(location.search).get("variant");
+        state.variant = LAYOUTS.includes(requested) ? requested : LAYOUTS[0];
+        render();
+      })();
+    </script>
+  </body>
+</html>
